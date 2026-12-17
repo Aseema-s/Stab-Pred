@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molecular Stability Prediction — Quantum &amp; Cheminformatics Studio</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#070b14',
+              900: '#0c1322',
+              850: '#111a2e',
+              800: '#16223b',
+              700: '#1e2e4f',
+            },
+            quantum: {
+              cyan: '#38bdf8',
+              violet: '#a78bfa',
+              emerald: '#34d399',
+              amber: '#fbbf24',
+              rose: '#fb7185',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Subtle ambient quantum grid & glow */
+    .quantum-bg {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.09), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(167, 139, 250, 0.09), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.06), transparent 50%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Smooth panel reveal animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-panel {
+      animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Flowing pipeline connector pulse */
+    @keyframes flowPulse {
+      0% {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      30% {
+        opacity: 1;
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(240%);
+        opacity: 0;
+      }
+    }
+
+    .pipeline-pulse {
+      animation: flowPulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* Subtle orbital/bond breathing animation on molecular SVG */
+    @keyframes orbitalBreath {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.72;
+      }
+      50% {
+        transform: scale(1.045);
+        opacity: 1;
+      }
+    }
+
+    .orbital-breath {
+      transform-origin: center;
+      animation: orbitalBreath 3.6s ease-in-out infinite;
+    }
+
+    @keyframes slowSpin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .orbit-ring-slow {
+      transform-origin: center;
+      animation: slowSpin 22s linear infinite;
+    }
+
+    .orbit-ring-reverse {
+      transform-origin: center;
+      animation: slowSpin 30s linear infinite reverse;
+    }
+
+    /* Custom scrollbar for dense tables/lists */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c1322;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2e4f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334b7a;
+    }
+  </style>
+</head>
+<body class="quantum-bg min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Toast / Status Notification Banner (replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-sky-400/30 bg-surface-850/95 px-4 py-3 text-xs text-slate-100 shadow-2xl backdrop-blur-md transition-all">
+    <div class="flex items-start gap-2.5">
+      <span id="toastDot" class="mt-1 h-2 w-2 shrink-0 rounded-full bg-sky-400 animate-ping"></span>
+      <p id="toastMessage" class="leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- Top Navigation & UI Layout Switcher -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-surface-950/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <!-- Brand & Research Title -->
+      <div class="flex items-center gap-3">
+        <div class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/30 bg-gradient-to-br from-sky-500/20 via-violet-500/15 to-emerald-500/20 shadow-inner">
+          <svg class="h-6 w-6 text-sky-300" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="4" fill="currentColor" />
+            <ellipse cx="18" cy="18" rx="14" ry="6" stroke="currentColor" stroke-width="1.5" class="orbit-ring-slow" opacity="0.8" />
+            <ellipse cx="18" cy="18" rx="14" ry="6" transform="rotate(60 18 18)" stroke="#a78bfa" stroke-width="1.5" opacity="0.8" />
+            <circle cx="30" cy="14" r="2.2" fill="#34d399" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-sm font-bold tracking-tight text-white sm:text-base">
+              Molecular Stability Prediction
+            </h1>
+            
+          </div>
+          <p class="text-xs text-slate-400">
+            Molecular graph screening and electronic-structure benchmarks
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 UI Layout Switcher -->
+      <nav aria-label="UI Layout Styles" class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-surface-900/90 p-1">
+        <button data-layout="workbench" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+          <span>Pipeline Workbench</span>
+        </button>
+        <button data-layout="lab" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
+          <span>Scientific Lab</span>
+        </button>
+        <button data-layout="explorer" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span>Minimalist Explorer</span>
+        </button>
+        <button data-layout="studio" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+          <span>Dual-Track Studio</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Workspace Container -->
+  <main id="appContainer" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
+
+    <div role="status" id="status" class="text-sm text-sky-200"></div>
+    <section id="track1" class="rounded-2xl border border-slate-800 bg-surface-900/90 p-5">
+      <h2 class="text-lg font-semibold text-white">Molecular graph screening</h2>
+      <form id="atomForm" class="mt-4 flex flex-wrap items-end gap-3">
+        <label class="flex min-w-48 flex-1 flex-col gap-2 text-sm text-slate-300">
+          Atom symbols
+          <input id="atoms" value="C C H H H H O" required spellcheck="false"
+            class="rounded-xl border border-slate-700 bg-surface-950 p-3 text-white" />
+        </label>
+        <button class="rounded-xl bg-sky-300 px-4 py-3 font-semibold text-slate-950">Generate and score</button>
+      </form>
+      <div id="presets" class="my-4 flex flex-wrap gap-2"></div>
+      <p class="text-sm text-slate-400">The browser checks fixed valence and connectivity and evaluates the analytical Ising score. The score is dimensionless. RDKit and Qiskit integration is pending.</p>
+      <div id="results" class="mt-5 grid gap-4 lg:grid-cols-2">
+        <div id="candidates" class="space-y-2"></div>
+        <figure class="rounded-xl border border-slate-800 bg-surface-950/80 p-3">
+          <svg id="graph" role="img" aria-label="Selected molecular bond graph" viewBox="0 0 320 245" class="w-full max-h-64"></svg>
+          <figcaption class="text-center text-xs text-slate-400">Connectivity diagram. Positions are schematic.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="track2" class="rounded-2xl border border-slate-800 bg-surface-900/90 p-5">
+      <h2 class="text-lg font-semibold text-white">Electronic-structure lab</h2>
+      <p class="mt-2 text-sm text-violet-200">Planned benchmark · No solver connected</p>
+      <label class="mt-4 block text-sm text-slate-300">Benchmark system
+        <select id="system" class="mt-2 block w-full rounded-xl border border-slate-700 bg-surface-950 p-3 text-white">
+          <option value="H₂">H₂ · bond-length scan</option>
+          <option value="ScN">ScN · gas-phase diatomic</option>
+          <option value="YO">YO · gas-phase diatomic</option>
+          <option value="Os₃N₃">Os₃N₃ · cluster</option>
+        </select>
+      </label>
+      <p id="benchmark" class="mt-4 text-sm leading-relaxed text-slate-300"></p>
+    </section>
+  </main>
+
+  <script>
+
+const valence = { H: 1, C: 4, N: 3, O: 2 };
+const colors = { H: "#e2e8f0", C: "#38bdf8", N: "#a78bfa", O: "#fb7185" };
+const presets = { Water: "H H O", Methanimine: "C H H H N", "C₂H₄O isomers": "C C H H H H O" };
+
+function canonicalKey(atoms, orders) {
+  const keys = [];
+  function visit(indices, used) {
+    if (indices.length === atoms.length) {
+      keys.push(indices.flatMap((i, offset) =>
+        indices.slice(offset + 1).map(j => orders[i][j])).join(""));
+      return;
+    }
+    atoms.forEach((symbol, i) => {
+      if (symbol === atoms[indices.length] && !used.has(i)) {
+        used.add(i);
+        visit([...indices, i], used);
+        used.delete(i);
+      }
+    });
+  }
+  visit([], new Set());
+  return keys.sort()[0];
+}
+
+function graphScore(edges) {
+  const weight = edges.reduce((sum, edge) => sum + edge[2], 0);
+  return edges.reduce((sum, [i, j, order]) => {
+    const crosses = atom => atom === i || atom === j;
+    const expectation = edges.reduce((product, [u, v, other]) =>
+      crosses(u) !== crosses(v) ? product * Math.cos(Math.PI * other / 8) : product, 1);
+    return sum - order * expectation / weight;
+  }, 0);
+}
+
+function generate(atoms) {
+  const heavy = atoms.filter(atom => atom !== "H").sort();
+  const hydrogen = atoms.length - heavy.length;
+  if (!heavy.length) {
+    const edges = [[0, 1, 1]];
+    return hydrogen === 2 ? [{ atoms, edges, score: graphScore(edges) }] : [];
+  }
+  const pairs = heavy.flatMap((_, i) => heavy.slice(i + 1).map((_, j) => [i, i + j + 1]));
+  const remaining = heavy.map(atom => valence[atom]);
+  const orders = heavy.map(() => heavy.map(() => 0));
+  const candidates = new Map();
+
+  function visit(index, bonds) {
+    if (index === pairs.length) {
+      if (remaining.reduce((a, b) => a + b, 0) !== hydrogen) return;
+      const reached = new Set([0]);
+      for (const i of reached) orders[i].forEach((order, j) => { if (order) reached.add(j); });
+      if (reached.size !== heavy.length) return;
+
+      const key = canonicalKey(heavy, orders);
+      if (candidates.has(key)) return;
+      const edges = [...bonds];
+      let h = heavy.length;
+      remaining.forEach((count, i) => {
+        for (let j = 0; j < count; j++) edges.push([i, h++, 1]);
+      });
+      candidates.set(key, { atoms: [...heavy, ...Array(hydrogen).fill("H")], edges, score: graphScore(edges) });
+      return;
+    }
+
+    const [i, j] = pairs[index];
+    const maxOrder = Math.min(3, remaining[i], remaining[j]);
+    for (let order = 0; order <= maxOrder; order++) {
+      orders[i][j] = orders[j][i] = order;
+      remaining[i] -= order;
+      remaining[j] -= order;
+      visit(index + 1, order ? [...bonds, [i, j, order]] : bonds);
+      remaining[i] += order;
+      remaining[j] += order;
+    }
+    orders[i][j] = orders[j][i] = 0;
+  }
+
+  visit(0, []);
+  return [...candidates.values()].sort((a, b) => a.score - b.score);
+}
+
+function parseAtoms(value) {
+  const atoms = value.trim().split(/[\s,]+/).filter(Boolean);
+  if (atoms.length < 2 || atoms.length > 8 ||
+      atoms.some(atom => !Object.hasOwn(valence, atom)) ||
+      atoms.filter(atom => atom !== "H").length > 5) {
+    throw new Error("Use 2 to 8 atom symbols (H, C, N, O), including at most 5 non-hydrogen atoms.");
+  }
+  return atoms;
+}
+
+const $ = id => document.getElementById(id);
+const buttonStyle = "rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-sky-400";
+let selectedLayout = "workbench";
+let candidates = [];
+
+function showGraph(candidate) {
+  const svg = $("graph");
+  svg.replaceChildren();
+  if (!candidate) return;
+  const points = candidate.atoms.map((_, index) => {
+    const angle = 2 * Math.PI * index / candidate.atoms.length - Math.PI / 2;
+    return [160 + 96 * Math.cos(angle), 122 + 96 * Math.sin(angle)];
+  });
+  function draw(tag, attrs, label) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    if (label) element.textContent = label;
+    svg.append(element);
+  }
+  candidate.edges.forEach(([i, j, order]) => {
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[j];
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    for (let line = 0; line < order; line++) {
+      const offset = 5 * (line - (order - 1) / 2);
+      const dx = -(y2 - y1) / length * offset;
+      const dy = (x2 - x1) / length * offset;
+      draw("line", { x1: x1 + dx, y1: y1 + dy, x2: x2 + dx, y2: y2 + dy, stroke: "#64748b", "stroke-width": 2 });
+    }
+  });
+  points.forEach(([cx, cy], i) => {
+    const symbol = candidate.atoms[i];
+    draw("circle", { cx, cy, r: 13, fill: colors[symbol] });
+    draw("text", { x: cx, y: cy + 4, "text-anchor": "middle", fill: "#070b14", "font-size": 12 }, symbol);
+  });
+}
+
+function clearResults(message) {
+  candidates = [];
+  $("candidates").replaceChildren();
+  showGraph();
+  $("status").textContent = message;
+}
+
+function run() {
+  clearResults("");
+  try {
+    candidates = generate(parseAtoms($("atoms").value));
+  } catch (error) {
+    $("status").textContent = error.message;
+    return;
+  }
+  $("status").textContent = candidates.length
+    ? candidates.length + " unique connected graphs, ordered by Ising score."
+    : "No connected graph fits the supported valences.";
+  candidates.forEach((candidate, index) => {
+    const button = document.createElement("button");
+    button.className = buttonStyle + " block w-full text-left font-mono";
+    button.textContent = "Graph " + (index + 1) + " · " + candidate.score.toFixed(6);
+    button.onclick = () => {
+      [...$("candidates").children].forEach(item => item.setAttribute("aria-pressed", item === button));
+      showGraph(candidate);
+    };
+    button.setAttribute("aria-pressed", index === 0);
+    $("candidates").append(button);
+  });
+  showGraph(candidates[0]);
+}
+
+function layout(name) {
+  selectedLayout = name;
+  $("track1").hidden = name === "lab";
+  $("track2").hidden = name !== "lab" && name !== "studio";
+  $("results").classList.toggle("lg:grid-cols-2", name !== "explorer");
+  $("appContainer").classList.toggle("lg:grid", name === "studio");
+  $("appContainer").classList.toggle("lg:grid-cols-2", name === "studio");
+  $("status").classList.toggle("lg:col-span-2", name === "studio");
+  $("status").hidden = name === "lab";
+  document.querySelectorAll(".layout-btn").forEach(button => {
+    const active = button.dataset.layout === selectedLayout;
+    button.setAttribute("aria-pressed", active);
+    button.classList.toggle("bg-slate-800", active);
+  });
+}
+
+function updateBenchmark() {
+  $("benchmark").textContent = $("system").value === "H₂"
+    ? "Plan: compare exact diagonalization, VQE and ADAPT-VQE at the same bond lengths and in the same electron and spin sector."
+    : "Plan: confirm geometry, charge, spin, basis/ECP coverage and active orbitals before comparing ADAPT-VQE with a classical reference.";
+}
+
+Object.entries(presets).forEach(([name, atoms]) => {
+  const button = document.createElement("button");
+  button.className = buttonStyle;
+  button.textContent = name;
+  button.onclick = () => { $("atoms").value = atoms; run(); };
+  $("presets").append(button);
+});
+$("atomForm").onsubmit = event => { event.preventDefault(); run(); };
+$("atoms").oninput = () => clearResults("Input changed. Generate to update the results.");
+$("system").onchange = updateBenchmark;
+document.querySelectorAll(".layout-btn").forEach(button => {
+  button.onclick = () => layout(button.dataset.layout);
+});
+layout("workbench");
+updateBenchmark();
+run();
+  </script>
+</body>
+</html>
+

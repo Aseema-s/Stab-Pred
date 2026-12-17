@@ -1,0 +1,17 @@
+[
+  {
+    "id": "water",
+    "atoms": ["H", "H", "O"],
+    "expected_smiles": ["O"]
+  },
+  {
+    "id": "methanimine",
+    "atoms": ["C", "H", "H", "H", "N"],
+    "expected_smiles": ["C=N"]
+  },
+  {
+    "id": "c2h4o-isomers",
+    "atoms": ["C", "C", "H", "H", "H", "H", "O"],
+    "expected_smiles": ["CC=O", "C=CO", "C1CO1"]
+  }
+]

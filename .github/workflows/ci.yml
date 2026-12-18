@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: python -m pip install "qiskit>=2,<3" rdkit pytest
+        run: python -m pip install -r requirements.txt pytest
       - name: Run unit tests
         run: python -m pytest -q
       - name: Run benchmark CLI examples
@@ -29,3 +29,22 @@ jobs:
           python -m stab_pred.starter C H H H N
           python -m stab_pred.starter C C H H H H O
           python -m stab_pred.cli H H O
+      - name: Check hosting API and electronic records
+        run: |
+          python - <<'PY'
+          from app import app
+          from stab_pred.electronic.benchmarks import H2_SCAN, SCN_GAS_PHASE
+
+          with app.test_client() as client:
+              page = client.get('/')
+              assert page.status_code == 200 and b'/api/rank' in page.data
+              assert client.get('/healthz').get_json() == {'status': 'ok'}
+              water = client.post('/api/rank', json={'atoms': ['H', 'H', 'O']})
+              assert water.status_code == 200, water.get_json()
+              assert [row['smiles'] for row in water.get_json()['candidates']] == ['O']
+              assert client.post('/api/rank', json={'atoms': ['H', 'Cl']}).status_code == 400
+              assert client.post('/api/rank', json={'atoms': ['H'] * 9}).status_code == 400
+              assert client.post('/api/rank', json={'atoms': ['H', 'O' * 512]}).status_code == 413
+
+          assert len(H2_SCAN) == 7 and SCN_GAS_PHASE.active_space == (6, 6)
+          PY

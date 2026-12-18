@@ -56,3 +56,33 @@ jobs:
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
         run: python -m pytest -q tests/test_track2.py
+      - name: Generate unified benchmark report
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          out="$RUNNER_TEMP/stab-pred-report"
+          mkdir -p "$out"
+          python -m stab_pred.compare > "$out/track1.json"
+          python -m stab_pred.electronic.h2 > "$out/h2.json"
+          python -m stab_pred.electronic.scn_solver --allow-review > "$out/scn.json"
+          python -m stab_pred.report --track1 "$out/track1.json" --h2 "$out/h2.json" --scn-solver "$out/scn.json" --out "$out/benchmark-report"
+          python - "$out/scn.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text())
+          for point in report['points']:
+              spin = point['spin_multiplicity']
+              length = point['bond_length_angstrom']
+              methods = ', '.join(row['method'] for row in point['methods'])
+              print(f"ScN {length:.2f} angstrom, multiplicity {spin}: {methods or point['gate_reasons']}")
+          print(f"Spin-ordering records: {len(report['spin_ordering'])}")
+          PY
+      - name: Upload benchmark reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: stab-pred-benchmark-report
+          path: ${{ runner.temp }}/stab-pred-report/benchmark-report.*
+          if-no-files-found: error

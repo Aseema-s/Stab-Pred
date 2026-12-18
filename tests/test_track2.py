@@ -93,3 +93,31 @@ def test_h2_solver_scan():
     molecule = gto.M(atom=H2_SCAN[2].geometry, unit="Angstrom", basis="STO-3G", verbose=0)
     independent, _ = fci.FCI(scf.RHF(molecule).run(), singlet=True).kernel()
     assert rows[6].total_energy_hartree == pytest.approx(independent, abs=1e-9)
+
+
+def test_scn_frontier_and_overlap_matching():
+    from stab_pred.electronic.scn import frontier_orbitals, match_orbitals
+
+    occupations = (2,) * 8 + (1, 1) + (0,) * 3
+    assert frontier_orbitals(occupations, tuple(range(13))) == (6, 7, 8, 9, 10, 11)
+    indices, scores = match_orbitals([[0.1, -0.9, 0.0], [0.8, 0.2, 0.1]])
+    assert indices == (1, 0)
+    assert scores == pytest.approx((0.9, 0.8))
+
+
+def test_scn_reference_orbital_scan():
+    pytest.importorskip("pyscf")
+    from stab_pred.electronic.scn import inspect_scn_scan
+
+    records = inspect_scn_scan()
+    assert len(records) == 12
+    for spin in (1, 3):
+        branch = [row for row in records if row["spin_multiplicity"] == spin]
+        assert len(branch) == 6
+        converged = [row for row in branch if row["scf_converged"]]
+        assert len(converged) == 6
+        assert converged[0]["min_subspace_overlap"] is None
+        for row in converged:
+            assert row["explicit_electrons"] == 18 and len(row["orbitals"]) == 6
+            for orbital in row["orbitals"]:
+                assert sum(orbital["lowdin_weights"].values()) == pytest.approx(1.0, abs=1e-6)

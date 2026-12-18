@@ -69,3 +69,25 @@ The default run ranks acetaldehyde (`CC=O`), vinyl alcohol (`C=CO`), and oxirane
 The baseline orders by descending count of bonded atom pairs, including explicit H. Both ranking scores are oriented lower-is-better. The report gives Spearman and Kendall tau-b within each formula and an unweighted mean over formulas with defined coefficients. Tied ranks are preserved, and constant or single-candidate rankings have JSON `null` coefficients.
 
 The optional reference JSON is an array of objects with `formula`, `atoms`, `method`, `unit`, and `references`. The latter maps canonical SMILES to finite energies and must cover every candidate returned by Track 1 for the formula. Supply several formula panels to benchmark cross-formula agreement. Raw energies are compared only within a panel.
+
+### Run the guarded ScN CAS(6,6) prototype
+
+```sh
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m stab_pred.electronic.scn_solver > scn-solver.json
+```
+
+Review the orbital preflight before enabling an exploratory override. By default, seed warnings, low overlap, and changes in dominant Löwdin shell gate the point. Add `--allow-review --max-operators 4` to accept review flags explicitly. Failed SCF or CAS accounting always gates the point and leaves its method list empty. Missing PySCF yields a skip record. Qiskit Nature is unnecessary for this implementation.
+
+PySCF frozen-core CASCI integrals are projected onto fixed six-electron total-spin sectors before exact diagonalization. Both variational methods use the same matrix and spin basis. VQE selects a fixed pool from initial couplings. ADAPT-VQE reselects operators by the current commutator gradient. The operator budget caps the ansatz. Estimator evaluations count noiseless matrix energy objective calls and exclude analytic gradient checks. Depth is logical Qiskit circuit depth, counting a controlled rotation as one instruction. The reported singlet/triplet gaps compare independently tracked active spaces and are exploratory estimates, especially when the orbital review is overridden. A gated point has no energy or gap estimate.
+
+### Export the combined report
+
+```sh
+python -m stab_pred.compare > track1.json
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m stab_pred.electronic.h2 > h2.json
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m stab_pred.electronic.scn > scn-orbitals.json
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m stab_pred.electronic.scn_solver > scn-solver.json
+python -m stab_pred.report --track1 track1.json --h2 h2.json --scn-preflight scn-orbitals.json --scn-solver scn-solver.json --out benchmark-report
+```
+
+The exporter writes `benchmark-report.json` and `benchmark-report.md`. Either ScN input may be omitted if the other is supplied. The exporter preserves review and skip records. To aggregate reference panels stored separately, repeat the input flag, for example `python -m stab_pred.compare --references panel-a.json --references panel-b.json`.

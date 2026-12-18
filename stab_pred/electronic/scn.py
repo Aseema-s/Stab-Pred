@@ -49,8 +49,8 @@ def _orbital_populations(molecule, coefficients):
             for name, indices in groups.items()}
 
 
-def inspect_scn_scan():
-    """Screen singlet RHF and triplet ROHF orbitals at the twelve ScN inputs."""
+def inspect_scn_scan(visit=None):
+    """Screen all inputs and optionally visit each converged SCF/diagnostic pair."""
     import numpy as np
     from pyscf import gto, scf
 
@@ -119,6 +119,8 @@ def inspect_scn_scan():
         else:
             item["cas_accounting_passed"] = True
         previous[multiplicity] = (molecule, coefficients[:, indices], characters)
+        if visit is not None:
+            visit(selected, reference, item)
     return records
 
 

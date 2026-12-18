@@ -31,7 +31,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d
 
 Expect health status `ok`, a candidate with SMILES `O`, and HTTP 400 for the invalid sample. In the deployed workbench, select **Water** and check that the page reports Python ranking. To exercise fallback, run `python -m http.server 8000`, open [localhost](http://localhost:8000/), and select **Water**. The page should report browser ranking and draw the bond diagram.
 
-**Live Render URL.** Pending a verified deployment. Use the assigned URL from the Render service overview in the HTTPS checklist above. The local static-server check exercises browser fallback separately.
+**Verified Render URL:** _Pending._ Fill this slot with the assigned HTTPS URL after the curl checks and browser fallback checklist above pass.
 
 ## Track 2 electronic benchmarks
 
@@ -49,6 +49,23 @@ The H₂ scan uses neutral singlet STO-3G/CAS(2,2) at seven bond lengths. Exact 
 
 Neutral singlet and triplet inputs span 1.50, 1.65, 1.80, 2.00, 2.30, and 2.80 Å. Use LANL2DZ basis functions on both atoms and its ten-electron ECP on Sc only. This leaves 18 explicit electrons. CAS(6,6) retains six electrons in six orbitals and leaves six doubly occupied inactive orbitals. Inspect reference orbital character and occupations before choosing six zero-based indices. Call `validate_scn_active_space` with the selected indices, occupations, and PySCF's per-atom core counts. Track orbital character across the scan. ScN currently has setup and preflight checks.
 
-### Compare Ising rankings with electronic references
+Run the optional orbital preflight after installing PySCF as above:
 
-Run `python -m stab_pred.cli C C H H H H O` for the Track 1 scores of acetaldehyde (`CC=O`), vinyl alcohol (`C=CO`), and oxirane (`C1CO1`). For each SMILES, optimize plausible conformers at the same electronic-structure level and record charge, multiplicity, basis, and geometry. Use the lowest converged electronic energy per isomer, subtract the lowest energy across the three, and compare the two rank orders, including ties. Across larger same-formula panels, report rank agreement or Spearman correlation. The Ising score is dimensionless. The H₂ scan calibrates the solver and supplies no C₂H₄O reference energies.
+```sh
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m stab_pred.electronic.scn > scn-orbitals.json
+```
+
+The report uses RHF for singlet and ROHF for triplet. It matches six MOs by absolute AO cross-geometry overlap within each spin branch and records per-MO Löwdin shell populations, occupations, and the smallest active-subspace singular value. Inspect every review flag before selecting orbitals for a production CAS. This is an SCF preflight and does not run VQE or ADAPT-VQE. Without PySCF the command returns a JSON skip record.
+
+### Compare Track 1 with classical reference energies
+
+```sh
+python -m stab_pred.compare > c2h4o-ranking.json
+python -m stab_pred.compare --references reference-panels.json
+```
+
+The default run ranks acetaldehyde (`CC=O`), vinyl alcohol (`C=CO`), and oxirane (`C1CO1`). It uses the lowest converged MMFF94 energy per isomer from up to 20 seeded ETKDGv3 starts. The output includes the RDKit version and seed. These are force-field screening energies in kcal/mol. Electronic-structure comparisons should supply energies at a consistent level and geometry protocol within each formula panel.
+
+The baseline orders by descending count of bonded atom pairs, including explicit H. Both ranking scores are oriented lower-is-better. The report gives Spearman and Kendall tau-b within each formula and an unweighted mean over formulas with defined coefficients. Tied ranks are preserved, and constant or single-candidate rankings have JSON `null` coefficients.
+
+The optional reference JSON is an array of objects with `formula`, `atoms`, `method`, `unit`, and `references`. The latter maps canonical SMILES to finite energies and must cover every candidate returned by Track 1 for the formula. Supply several formula panels to benchmark cross-formula agreement. Raw energies are compared only within a panel.

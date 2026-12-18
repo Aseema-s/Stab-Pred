@@ -227,7 +227,7 @@
         <button class="rounded-xl bg-sky-300 px-4 py-3 font-semibold text-slate-950">Generate and score</button>
       </form>
       <div id="presets" class="my-4 flex flex-wrap gap-2"></div>
-      <p class="text-sm text-slate-400">The browser checks fixed valence and connectivity and evaluates the analytical Ising score. The score is dimensionless. RDKit and Qiskit integration is pending.</p>
+      <p class="text-sm text-slate-400">Python ranking uses RDKit and Qiskit. When the server is unavailable, this page can calculate a dimensionless Ising score and draw bond graphs in your browser.</p>
       <div id="results" class="mt-5 grid gap-4 lg:grid-cols-2">
         <div id="candidates" class="space-y-2"></div>
         <figure class="rounded-xl border border-slate-800 bg-surface-950/80 p-3">
@@ -334,12 +334,14 @@ function generate(atoms) {
   return [...candidates.values()].sort((a, b) => a.score - b.score);
 }
 
-function parseAtoms(value) {
+function parseAtoms(value, browserOnly = false) {
   const atoms = value.trim().split(/[\s,]+/).filter(Boolean);
   if (atoms.length < 2 || atoms.length > 8 ||
-      atoms.some(atom => !Object.hasOwn(valence, atom)) ||
-      atoms.filter(atom => atom !== "H").length > 5) {
-    throw new Error("Use 2 to 8 atom symbols (H, C, N, O), including at most 5 non-hydrogen atoms.");
+      atoms.some(atom => !Object.hasOwn(valence, atom))) {
+    throw new Error("Use 2 to 8 atom symbols (H, C, N, O).");
+  }
+  if (browserOnly && atoms.filter(atom => atom !== "H").length > 5) {
+    throw new Error("Browser ranking supports at most 5 non-hydrogen atoms.");
   }
   return atoms;
 }
@@ -348,6 +350,7 @@ const $ = id => document.getElementById(id);
 const buttonStyle = "rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-sky-400";
 let selectedLayout = "workbench";
 let candidates = [];
+let requestId = 0;
 
 function showGraph(candidate) {
   const svg = $("graph");
@@ -385,20 +388,63 @@ function clearResults(message) {
   candidates = [];
   $("candidates").replaceChildren();
   showGraph();
+  $("graph").parentElement.hidden = true;
   $("status").textContent = message;
 }
 
-function run() {
-  clearResults("");
+async function run() {
+  const id = ++requestId;
+  const input = $("atoms").value;
+  clearResults("Ranking molecules…");
+  let atoms;
   try {
-    candidates = generate(parseAtoms($("atoms").value));
+    atoms = parseAtoms(input);
+  } catch (error) {
+    $("status").textContent = error.message;
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/rank", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ atoms }),
+      signal: AbortSignal.timeout(11000),
+    });
+    if (!response.ok) throw new Error("Python ranking unavailable");
+    const { candidates: rows } = await response.json();
+    if (!Array.isArray(rows) || rows.some(row =>
+      !row || typeof row.smiles !== "string" || !Number.isFinite(row.score))) {
+      throw new Error("Unexpected ranking response");
+    }
+    if (id !== requestId) return;
+    $("status").textContent = rows.length
+      ? rows.length + " unique molecules ranked by RDKit and Qiskit."
+      : "No connected molecule fits the supported valences (Python ranking).";
+    for (const row of rows) {
+      const card = document.createElement("p");
+      card.className = buttonStyle + " font-mono";
+      card.textContent = row.smiles + " · " + row.score.toFixed(6);
+      $("candidates").append(card);
+    }
+    return;
+  } catch {
+    if (id !== requestId) return;
+  }
+
+  runBrowserRanking(input);
+}
+
+function runBrowserRanking(input) {
+  try {
+    candidates = generate(parseAtoms(input, true));
   } catch (error) {
     $("status").textContent = error.message;
     return;
   }
   $("status").textContent = candidates.length
-    ? candidates.length + " unique connected graphs, ordered by Ising score."
-    : "No connected graph fits the supported valences.";
+    ? candidates.length + " unique connected graphs ranked in the browser."
+    : "No connected graph fits the supported valences (browser ranking).";
   candidates.forEach((candidate, index) => {
     const button = document.createElement("button");
     button.className = buttonStyle + " block w-full text-left font-mono";
@@ -410,6 +456,7 @@ function run() {
     button.setAttribute("aria-pressed", index === 0);
     $("candidates").append(button);
   });
+  $("graph").parentElement.hidden = !candidates.length;
   showGraph(candidates[0]);
 }
 
@@ -443,7 +490,10 @@ Object.entries(presets).forEach(([name, atoms]) => {
   $("presets").append(button);
 });
 $("atomForm").onsubmit = event => { event.preventDefault(); run(); };
-$("atoms").oninput = () => clearResults("Input changed. Generate to update the results.");
+$("atoms").oninput = () => {
+  requestId++;
+  clearResults("Input changed. Generate to update the results.");
+};
 $("system").onchange = updateBenchmark;
 document.querySelectorAll(".layout-btn").forEach(button => {
   button.onclick = () => layout(button.dataset.layout);
@@ -454,4 +504,3 @@ run();
   </script>
 </body>
 </html>
-

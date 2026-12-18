@@ -48,3 +48,10 @@ jobs:
 
           assert len(H2_SCAN) == 7 and SCN_GAS_PHASE.active_space == (6, 6)
           PY
+      - name: Install optional electronic solver
+        run: python -m pip install "pyscf>=2.8,<3"
+      - name: Run Track 2 with the electronic solver
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m pytest -q tests/test_track2.py

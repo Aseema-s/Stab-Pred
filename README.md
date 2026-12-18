@@ -31,6 +31,24 @@ curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d
 
 Expect health status `ok`, a candidate with SMILES `O`, and HTTP 400 for the invalid sample. In the deployed workbench, select **Water** and check that the page reports Python ranking. To exercise fallback, run `python -m http.server 8000`, open [localhost](http://localhost:8000/), and select **Water**. The page should report browser ranking and draw the bond diagram.
 
-## Track 2 starter
+**Live Render URL.** Pending a verified deployment. Use the assigned URL from the Render service overview in the HTTPS checklist above. The local static-server check exercises browser fallback separately.
 
-`stab_pred.electronic.benchmarks` provides H₂ scan inputs and a gas-phase ScN record. ScN still needs an audited geometry, spin, ECP coverage, and active-orbital selection before a solver run. These records import without optional electronic-structure packages.
+## Track 2 electronic benchmarks
+
+Install the optional solver in an environment with PySCF wheels. CI uses Linux and Python 3.12.
+
+```sh
+python -m pip install -r requirements.txt pytest "pyscf>=2.8,<3"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m stab_pred.electronic.h2
+```
+
+The H₂ scan uses neutral singlet STO-3G/CAS(2,2) at seven bond lengths. Exact diagonalization, fixed VQE, and gradient-selected ADAPT-VQE use the same three-dimensional two-electron singlet Hamiltonian, including nuclear repulsion. The two-qubit encoding has one unused basis state. JSON records provide total energy and absolute error in hartree, circuit depth decomposed to RZ/SX/X/CX at optimization level 0, and estimator evaluations including ADAPT operator selection and optimization. Exact diagonalization records zero circuit depth and evaluations.
+
+### Gas-phase ScN preflight
+
+Neutral singlet and triplet inputs span 1.50, 1.65, 1.80, 2.00, 2.30, and 2.80 Å. Use LANL2DZ basis functions on both atoms and its ten-electron ECP on Sc only. This leaves 18 explicit electrons. CAS(6,6) retains six electrons in six orbitals and leaves six doubly occupied inactive orbitals. Inspect reference orbital character and occupations before choosing six zero-based indices. Call `validate_scn_active_space` with the selected indices, occupations, and PySCF's per-atom core counts. Track orbital character across the scan. ScN currently has setup and preflight checks.
+
+### Compare Ising rankings with electronic references
+
+Run `python -m stab_pred.cli C C H H H H O` for the Track 1 scores of acetaldehyde (`CC=O`), vinyl alcohol (`C=CO`), and oxirane (`C1CO1`). For each SMILES, optimize plausible conformers at the same electronic-structure level and record charge, multiplicity, basis, and geometry. Use the lowest converged electronic energy per isomer, subtract the lowest energy across the three, and compare the two rank orders, including ties. Across larger same-formula panels, report rank agreement or Spearman correlation. The Ising score is dimensionless. The H₂ scan calibrates the solver and supplies no C₂H₄O reference energies.

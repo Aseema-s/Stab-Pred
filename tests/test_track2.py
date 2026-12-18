@@ -121,3 +121,43 @@ def test_scn_reference_orbital_scan():
             assert row["explicit_electrons"] == 18 and len(row["orbitals"]) == 6
             for orbital in row["orbitals"]:
                 assert sum(orbital["lowdin_weights"].values()) == pytest.approx(1.0, abs=1e-6)
+
+
+def test_scn_review_gates():
+    from stab_pred.electronic.scn_solver import gate_reasons
+
+    point = {"scf_converged": True, "cas_accounting_passed": True,
+             "review": ["Dominant AO shell changed."]}
+    assert gate_reasons(point) == point["review"]
+    assert gate_reasons(point, allow_review=True) == []
+    point["cas_accounting_passed"] = False
+    assert gate_reasons(point, allow_review=True)
+
+
+def test_scn_encoded_rotation_matches_qiskit():
+    import numpy as np
+    from qiskit.quantum_info import Statevector
+    from stab_pred.electronic.scn_solver import _circuit, _state
+
+    operators, angles = (5, 2, 7), (0.4, -0.8, 0.23)
+    circuit = _circuit(3, operators, angles)
+    assert np.allclose(Statevector.from_instruction(circuit).data, _state(8, operators, angles))
+
+
+def test_scn_guarded_cas_solver_scan():
+    pytest.importorskip("pyscf")
+    from stab_pred.electronic.scn_solver import run_scan
+
+    report = run_scan(allow_review=True, max_operators=2)
+    assert len(report["points"]) == 12
+    solved = [point for point in report["points"] if point["methods"]]
+    assert {point["spin_multiplicity"] for point in solved} == {1, 3}
+    assert all(point["gate_reasons"] for point in report["points"] if not point["methods"])
+    for point in solved:
+        assert point["spin_sector_dimension"] == {1: 175, 3: 189}[point["spin_multiplicity"]]
+        exact, fixed, adaptive = point["methods"]
+        assert exact["method"] == "CASCI exact" and exact["estimator_evaluations"] == 0
+        for variational in (fixed, adaptive):
+            assert variational["total_energy_hartree"] >= exact["total_energy_hartree"] - 1e-9
+            assert variational["estimator_evaluations"] > 0
+    assert any(row["method"] == "CASCI exact" for row in report["spin_ordering"])

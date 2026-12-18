@@ -15,8 +15,9 @@ from .graphs import Edge
 def expected_zz_product(edges: Sequence[Edge], i: int, j: int) -> float:
     """Return the analytical expectation of Z_i Z_j after the RXX gates."""
     pair = {i, j}
+    # RXX(phi) = exp(-i * phi * XX / 2), so theta = phi / 2.
     return prod(
-        cos(2 * (pi * order / 8))
+        cos(2 * (pi * order / 16))
         for u, v, order in edges
         if (u in pair) != (v in pair)
     )

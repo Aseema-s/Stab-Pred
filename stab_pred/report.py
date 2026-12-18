@@ -10,7 +10,7 @@ def _cell(value):
         return "—"
     if isinstance(value, float):
         return f"{value:.8g}"
-    return str(value).replace("|", r"|").replace("\n", " ")
+    return str(value).replace("|", r"\|").replace("\n", " ")
 
 
 def _table(lines, headers, rows):

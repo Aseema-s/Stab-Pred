@@ -84,10 +84,16 @@ def compare_panels(panels):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--references", type=Path, help="JSON array of reference-energy panels")
+    parser.add_argument("--references", type=Path, action="append",
+                        help="JSON array of reference-energy panels (repeatable)")
     args = parser.parse_args()
     if args.references:
-        panels = json.loads(args.references.read_text(encoding="utf-8"))
+        panels = []
+        for path in args.references:
+            entries = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(entries, list):
+                parser.error(f"{path}: expected an array of formula panels")
+            panels.extend(entries)
     else:
         panels = [{"formula": "C2H4O", "atoms": C2H4O, "method": "ETKDGv3/MMFF94",
                    "unit": "kcal/mol", "references": {

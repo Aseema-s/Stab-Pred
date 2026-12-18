@@ -29,6 +29,7 @@ jobs:
           python -m stab_pred.starter C H H H N
           python -m stab_pred.starter C C H H H H O
           python -m stab_pred.cli H H O
+          python -m stab_pred.compare
       - name: Check hosting API and electronic records
         run: |
           python - <<'PY'

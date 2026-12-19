@@ -91,3 +91,41 @@ python -m stab_pred.report --track1 track1.json --h2 h2.json --scn-preflight scn
 ```
 
 The exporter writes `benchmark-report.json` and `benchmark-report.md`. Either ScN input may be omitted if the other is supplied. The exporter preserves review and skip records. To aggregate reference panels stored separately, repeat the input flag, for example `python -m stab_pred.compare --references panel-a.json --references panel-b.json`.
+
+### Validate and import external energies
+
+Each reference file is a nonempty JSON array. The example values below are synthetic placeholders. Replace the method, source and energies with values from your own calculation or reference.
+
+```json
+[
+  {
+    "formula": "C2H4O",
+    "atoms": ["C", "C", "H", "H", "H", "H", "O"],
+    "method": "Synthetic electronic-energy example",
+    "unit": "Ha",
+    "source": "Illustrative values for validating the input format",
+    "references": {"CC=O": -153.2, "C=CO": -153.18, "C1CO1": -153.15}
+  }
+]
+```
+
+Use one finite numeric energy per canonical Track 1 SMILES, with a single unit and a consistent electronic method, basis and energy convention per formula. Use Hill notation for the formula and 2–8 explicit H/C/N/O atoms. Unit labels accepted are hartree (`Ha` or `Eh`), `eV`, `kcal/mol` and `kJ/mol`. Units are normalized as labels. Rank statistics use energies only within each formula and require no cross-panel conversion. `source` is optional. Use the `method` field for information such as a DFT functional and basis or a CCSD basis. The default ETKDGv3/MMFF94 run is a force-field baseline.
+
+```sh
+python -m stab_pred.compare --references reference-panels.json --validate-only
+python -m stab_pred.compare --references reference-panels.json > track1.json
+```
+
+### Figures and CI artifacts
+
+Open the latest successful **Track 1 CI** run in GitHub Actions and download the **stab-pred-benchmark-report** artifact. Attach its `benchmark-report.md` and `benchmark-report.json` to the paper or release notes and record the run URL or commit. The archive also contains the Markdown summary and figures. Review ScN orbital warnings, exploratory override, and gated or skipped points. Keep spin-state ordering **provisional** in the paper and notes.
+
+```sh
+python -m stab_pred.figures benchmark-report.json --out-dir figures
+python -m pip install matplotlib
+python -m stab_pred.figures benchmark-report.json --out-dir figures --plots
+```
+
+Markdown output is available without Matplotlib. Use `--h2 h2.json` or `--scn-solver scn-solver.json` to override those sections with standalone records. A missing plotting dependency skips PNG generation and preserves the Markdown tables.
+
+Keep the **Verified Render URL** slot pending until the live HTTPS and browser-fallback checks above pass. Verify credential hygiene by inspecting tracked paths and local filenames only. Keep Firebase Admin SDK JSON outside the repository checkout.

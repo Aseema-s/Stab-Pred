@@ -80,9 +80,30 @@ jobs:
               print(f"ScN {length:.2f} angstrom, multiplicity {spin}: {methods or point['gate_reasons']}")
           print(f"Spin-ordering records: {len(report['spin_ordering'])}")
           PY
+      - name: Validate reference import and render the Markdown smoke report
+        run: |
+          out="$RUNNER_TEMP/stab-pred-report"
+          cat > "$out/reference-smoke.json" <<'JSON'
+          [{"formula":"C2H4O","atoms":["C","C","H","H","H","H","O"],"method":"synthetic CI example","unit":"Ha","references":{"CC=O":0,"C=CO":0.02,"C1CO1":0.04}}]
+          JSON
+          python -m stab_pred.compare --references "$out/reference-smoke.json" --validate-only
+          python -m stab_pred.compare --references "$out/reference-smoke.json" > "$out/reference-smoke-result.json"
+          python -m stab_pred.figures "$out/benchmark-report.json" --out-dir "$out/figures"
+          test -s "$out/figures/benchmark-summary.md"
+      - name: Verify optional Matplotlib output
+        run: |
+          python -m pip install matplotlib
+          python -m pytest -q tests/test_figures.py
+          out="$RUNNER_TEMP/stab-pred-report"
+          python -m stab_pred.figures "$out/benchmark-report.json" --out-dir "$out/figures" --plots
+          test -s "$out/figures/track1-correlations.png"
+          test -s "$out/figures/h2-error-depth.png"
+          test -s "$out/figures/scn-gap-review.png"
       - name: Upload benchmark reports
         uses: actions/upload-artifact@v4
         with:
           name: stab-pred-benchmark-report
-          path: ${{ runner.temp }}/stab-pred-report/benchmark-report.*
+          path: |
+            ${{ runner.temp }}/stab-pred-report/benchmark-report.*
+            ${{ runner.temp }}/stab-pred-report/figures/*
           if-no-files-found: error

@@ -129,3 +129,20 @@ python -m stab_pred.figures benchmark-report.json --out-dir figures --plots
 Markdown output is available without Matplotlib. Use `--h2 h2.json` or `--scn-solver scn-solver.json` to override those sections with standalone records. A missing plotting dependency skips PNG generation and preserves the Markdown tables.
 
 Keep the **Verified Render URL** slot pending until the live HTTPS and browser-fallback checks above pass. Verify credential hygiene by inspecting tracked paths and local filenames only. Keep Firebase Admin SDK JSON outside the repository checkout.
+
+
+## Render deployment and smoke verification
+Verified Render URL: NOT YET VERIFIED (replace only after the checks below).
+1. In Render choose New -> Blueprint, select this repository and main, and wait for Live. Use the actual HTTPS origin below.
+2. On Windows, macOS or Linux, start `python` and enter the following, replacing the placeholder with that origin:
+```python
+import json, urllib.request
+base = "https://REPLACE-WITH-RENDER-ORIGIN".rstrip("/")
+print(urllib.request.urlopen(base + "/healthz").status)
+post = lambda atoms: urllib.request.urlopen(urllib.request.Request(base + "/api/rank", json.dumps({"atoms": atoms}).encode(), {"Content-Type": "application/json"}))
+r = post(["H", "H", "O"]); print(r.status, r.read().decode())
+post(["H", "Cl"])
+```
+Expect health 200, valid rank 200 with a water candidate (SMILES O), and HTTPError 400 for the invalid pair. An error or different response is not a pass.
+3. Open the live UI, select Water and confirm Python ranking is used.
+4. From the repository root run `python -m http.server 8000`, open http://localhost:8000, select Water and check browser fallback and the bond diagram. Record the verified URL above only after live checks pass.

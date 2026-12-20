@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+/figures/
+/*.json
+/*-report.md
+**/*-report.json
+*firebase*.json
+*credential*.json
+*service-account*.json
+*serviceAccount*.json
+.env
+.env.*
+*.pem
+*.key

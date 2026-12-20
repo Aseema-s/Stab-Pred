@@ -56,3 +56,13 @@ def test_worker_timeout_releases_slot(monkeypatch):
         retry = client.post("/api/rank", json=payload)
         assert retry.status_code == 200
     assert calls == [8, 8]
+
+def test_timeout_log_does_not_include_atoms(monkeypatch, caplog):
+    def timeout(command, **kwargs):
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+
+    monkeypatch.setattr(service.subprocess, "run", timeout)
+    with service.app.test_client() as client:
+        response = client.post("/api/rank", json={"atoms": ["H", "Cl"]})
+    assert response.status_code == 503
+    assert caplog.messages == ["Track 1 worker exceeded the 8-second time limit"]

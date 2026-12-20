@@ -55,6 +55,7 @@ def rank_api():
         )
         rows = json.loads(result.stdout)
     except subprocess.TimeoutExpired:
+        app.logger.warning("Track 1 worker exceeded the %s-second time limit", RANK_TIMEOUT)
         return jsonify(error="Ranking exceeded the server time limit."), 503
     except (OSError, subprocess.CalledProcessError, ValueError):
         app.logger.exception("Track 1 worker failed")

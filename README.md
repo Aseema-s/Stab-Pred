@@ -132,7 +132,7 @@ Keep the **Verified Render URL** slot pending until the live HTTPS and browser-f
 
 
 ## Render deployment and smoke verification
-Verified Render URL: NOT YET VERIFIED (replace only after the checks below).
+Verified Render URL: https://stab-pred.onrender.com (replace only after the checks below).
 1. In Render choose New -> Blueprint, select this repository and main, and wait for Live. Use the actual HTTPS origin below.
 2. On Windows, macOS or Linux, start `python` and enter the following, replacing the placeholder with that origin:
 ```python

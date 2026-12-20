@@ -12,7 +12,7 @@ from rdkit.Chem import AllChem
 from scipy.stats import kendalltau, spearmanr
 
 from .cli import rank
-from .graphs import VALENCE
+
 
 C2H4O = ["C", "C", "H", "H", "H", "H", "O"]
 SEED = 20261218
@@ -98,7 +98,7 @@ def validate_reference_panel(panel):
         raise ValueError("expected formula, atoms, method, unit, references and optional source")
     atoms = panel["atoms"]
     if not isinstance(atoms, list) or not 2 <= len(atoms) <= 8 or any(
-        not isinstance(atom, str) or atom not in VALENCE for atom in atoms
+        not isinstance(atom, str) or atom not in {"H", "C", "N", "O"} for atom in atoms
     ):
         raise ValueError("atoms must contain 2–8 explicit H, C, N, O symbols")
     counts = Counter(atoms)

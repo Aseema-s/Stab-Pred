@@ -43,7 +43,7 @@ jobs:
               water = client.post('/api/rank', json={'atoms': ['H', 'H', 'O']})
               assert water.status_code == 200, water.get_json()
               assert [row['smiles'] for row in water.get_json()['candidates']] == ['O']
-              assert client.post('/api/rank', json={'atoms': ['H', 'Cl']}).status_code == 400
+              assert client.post('/api/rank', json={'atoms': ['H', 'He']}).status_code == 400
               assert client.post('/api/rank', json={'atoms': ['H'] * 9}).status_code == 400
               assert client.post('/api/rank', json={'atoms': ['H', 'O' * 512]}).status_code == 413
 

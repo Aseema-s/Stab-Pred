@@ -23,9 +23,13 @@ def _table(lines, headers, rows):
 
 def build_report(track1, h2, scn_preflight=None, scn_solver=None):
     """Preserve the inputs verbatim and derive a human-readable projection."""
-    combined = {"schema_version": 1, "track1": track1, "h2": h2,
+    combined = {"schema_version": 2, "track1": track1, "h2": h2,
                 "scn_preflight": scn_preflight, "scn_solver": scn_solver}
     lines = ["# Stab-Pred benchmark report", "", "## Track 1 reference correlations", ""]
+    notice = ("Graph, force-field and Ising scores are heuristic proxies, not validated physical or thermodynamic stability. "
+              "ScN spin-state ordering remains provisional.")
+    combined["interpretation"] = notice
+    lines.insert(2, notice)
     _table(lines, ("Formula", "Method", "Score", "Spearman", "Kendall tau-b"), (
         (panel["formula"], panel["method"], score, values["spearman"], values["kendall_tau_b"])
         for panel in track1["panels"] for score, values in panel["correlations"].items()

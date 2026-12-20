@@ -7,10 +7,10 @@ import pytest
 from stab_pred.figures import load_results, main, summary_markdown, write_plots
 
 
-@pytest.fixture
-def report():
+@pytest.fixture(params=[1, 2])
+def report(request):
     return {
-        "schema_version": 1,
+        "schema_version": request.param,
         "track1": {"panels": [{"formula": "C2H4O", "method": "CCSD(T) synthetic fixture",
                                "correlations": {"ising_score": {"spearman": 0.5, "kendall_tau_b": 0.33},
                                                 "bond_score": {"spearman": None, "kendall_tau_b": None}}}],

@@ -55,4 +55,50 @@ def test_worker_timeout_releases_slot(monkeypatch):
         assert "time limit" in slow.get_json()["error"]
         retry = client.post("/api/rank", json=payload)
         assert retry.status_code == 200
-    assert calls == [8, 8]
+    assert calls == [service.RANK_TIMEOUT, service.RANK_TIMEOUT]
+
+def test_hcl_api_integration():
+    with service.app.test_client() as client:
+        response = client.post("/api/rank", json={"atoms": ["H", "Cl"]})
+    assert response.status_code == 200
+    assert response.get_json()["candidates"]
+    assert "heuristic" in response.get_json()["notice"]
+
+
+def test_mock_timeout_and_retries(monkeypatch):
+    calls = []
+    def run(command, **kwargs):
+        calls.append(kwargs["timeout"])
+        if len(calls) == 1:
+            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+        return subprocess.CompletedProcess(command, 0, stdout='[["Cl", 0.0]]')
+
+    monkeypatch.setattr(service.subprocess, "run", run)
+    with service.app.test_client() as client:
+        payload = {"atoms": ["H", "Cl"]}
+        first = client.post("/api/rank", json=payload)
+        second = client.post("/api/rank", json=payload)
+        third = client.post("/api/rank", json=payload)
+    assert first.status_code == 503
+    assert first.get_json()["code"] == "timeout"
+    assert first.headers["Retry-After"] == "3"
+    assert second.status_code == third.status_code == 200
+    assert "ScN spin-state ordering remains provisional" in second.get_json()["notice"]
+    assert calls == [service.RANK_TIMEOUT] * 3
+    assert not service.rank_slot.locked()
+
+def test_busy_returns_503():
+    assert service.rank_slot.acquire(blocking=False)
+    try:
+        with service.app.test_client() as client:
+            response = client.post("/api/rank", json={"atoms": ["H", "Cl"]})
+        assert response.status_code == 503
+        assert response.get_json()["code"] == "busy"
+        assert response.headers["Retry-After"] == "3"
+    finally:
+        service.rank_slot.release()
+
+def test_non_graph_metadata_rejected():
+    with service.app.test_client() as client:
+        for payload in ({"atoms": ["H", "Cl"], "charge": 1}, ["H", "Cl"]):
+            assert client.post("/api/rank", json=payload).status_code == 400

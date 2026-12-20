@@ -87,6 +87,7 @@ jobs:
           [{"formula":"C2H4O","atoms":["C","C","H","H","H","H","O"],"method":"synthetic CI example","unit":"Ha","references":{"CC=O":0,"C=CO":0.02,"C1CO1":0.04}}]
           JSON
           python -m stab_pred.compare --references "$out/reference-smoke.json" --validate-only
+          python -m stab_pred.compare --references benchmarks/reference-panels.example.json --validate-only
           python -m stab_pred.compare --references "$out/reference-smoke.json" > "$out/reference-smoke-result.json"
           python -m stab_pred.figures "$out/benchmark-report.json" --out-dir "$out/figures"
           test -s "$out/figures/benchmark-summary.md"

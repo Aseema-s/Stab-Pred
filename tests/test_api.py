@@ -28,7 +28,7 @@ def test_rank_api(case):
 
 
 @pytest.mark.parametrize("payload", [{}, {"atoms": "H H O"}, {"atoms": ["H"]},
-                                     {"atoms": ["H", "Cl"]}, {"atoms": ["H"] * 9},
+                                     {"atoms": ["H", "He"]}, {"atoms": ["H"] * 9},
                                      {"atoms": ["H", 8]}])
 def test_invalid_api_inputs(payload):
     with service.app.test_client() as client:

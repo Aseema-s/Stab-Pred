@@ -227,7 +227,7 @@
         <button class="rounded-xl bg-sky-300 px-4 py-3 font-semibold text-slate-950">Generate and score</button>
       </form>
       <div id="presets" class="my-4 flex flex-wrap gap-2"></div>
-      <p class="text-sm text-slate-400">Python ranking uses RDKit and Qiskit. Both Python and browser scores are dimensionless Ising-model scores, not physical energies or validated stability predictions. When the server is unavailable, this page can calculate a dimensionless Ising score and draw bond graphs in your browser.</p>
+      <p class="text-sm text-slate-400">Only neutral, connected, fixed-valence graphs using H, C, N, O, F, Cl, Br or I are supported (2 to 8 explicit atoms). Charges, radicals, metals and other elements are unsupported. Python ranking uses RDKit and Qiskit. Both Python and browser scores are dimensionless Ising-model scores, not physical energies or validated stability predictions. When the server is unavailable, this page can calculate a dimensionless Ising score and draw bond graphs in your browser.</p>
       <div id="results" class="mt-5 grid gap-4 lg:grid-cols-2">
         <div id="candidates" class="space-y-2"></div>
         <figure class="rounded-xl border border-slate-800 bg-surface-950/80 p-3">
@@ -253,8 +253,8 @@
 
   <script>
 
-const valence = { H: 1, C: 4, N: 3, O: 2 };
-const colors = { H: "#e2e8f0", C: "#38bdf8", N: "#a78bfa", O: "#fb7185" };
+const valence = { H: 1, C: 4, N: 3, O: 2, F: 1, Cl: 1, Br: 1, I: 1 };
+const colors = { H: "#e2e8f0", C: "#38bdf8", N: "#a78bfa", O: "#fb7185", F: "#4ade80", Cl: "#22c55e", Br: "#f59e0b", I: "#c084fc" };
 const presets = { Water: "H H O", Methanimine: "C H H H N", "C₂H₄O isomers": "C C H H H H O" };
 
 function canonicalKey(atoms, orders) {
@@ -338,7 +338,7 @@ function parseAtoms(value, browserOnly = false) {
   const atoms = value.trim().split(/[\s,]+/).filter(Boolean);
   if (atoms.length < 2 || atoms.length > 8 ||
       atoms.some(atom => !Object.hasOwn(valence, atom))) {
-    throw new Error("Use 2 to 8 atom symbols (H, C, N, O).");
+    throw new Error("Use 2 to 8 atom symbols (H, C, N, O, F, Cl, Br, I).");
   }
   if (browserOnly && atoms.filter(atom => atom !== "H").length > 5) {
     throw new Error("Browser ranking supports at most 5 non-hydrogen atoms.");

@@ -7,7 +7,7 @@ from itertools import combinations
 
 from rdkit import Chem
 
-VALENCE = {"H": 1, "C": 4, "N": 3, "O": 2}
+VALENCE = {"H": 1, "C": 4, "N": 3, "O": 2, "F": 1, "Cl": 1, "Br": 1, "I": 1}
 BONDS = {1: Chem.BondType.SINGLE, 2: Chem.BondType.DOUBLE, 3: Chem.BondType.TRIPLE}
 Edge = tuple[int, int, int]
 

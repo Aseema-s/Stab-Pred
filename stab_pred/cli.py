@@ -16,7 +16,7 @@ def rank(atoms: Sequence[str]) -> list[tuple[str, float]]:
     if isinstance(atoms, str) or not 2 <= len(atoms) <= 8 or any(
         atom not in VALENCE for atom in atoms
     ):
-        raise ValueError("Supply 2 to 8 explicit atoms drawn from H, C, N and O.")
+        raise ValueError("Supply 2 to 8 explicit atoms drawn from H, C, N, O, F, Cl, Br and I.")
     atoms = tuple(sorted(atoms))
     estimator = StatevectorEstimator()
     scores: dict[str, float] = {}

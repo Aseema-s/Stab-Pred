@@ -29,7 +29,7 @@ def test_input_order_invariance(case):
     assert rank(atoms) == rank(atoms[::-1])
 
 
-@pytest.mark.parametrize("atoms", [[], ["H"], ["H"] * 9, ["H", "Cl"], "HH"])
+@pytest.mark.parametrize("atoms", [[], ["H"], ["H"] * 9, ["H", "He"], "HH"])
 def test_invalid_atoms(atoms):
     with pytest.raises(ValueError, match="Supply 2 to 8 explicit atoms"):
         rank(atoms)

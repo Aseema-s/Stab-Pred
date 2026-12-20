@@ -40,10 +40,10 @@ def rank_api():
     payload = request.get_json(silent=True)
     atoms = payload.get("atoms") if isinstance(payload, dict) else None
     if not isinstance(atoms, list) or not 2 <= len(atoms) <= 8 or any(
-        not isinstance(atom, str) or atom not in {"H", "C", "N", "O"}
+        not isinstance(atom, str) or atom not in {"H", "C", "N", "O", "F", "Cl", "Br", "I"}
         for atom in atoms
     ):
-        return jsonify(error="Supply 2 to 8 explicit H, C, N or O atoms."), 400
+        return jsonify(error="Supply 2 to 8 explicit H, C, N, O, F, Cl, Br or I atoms."), 400
 
     if not rank_slot.acquire(blocking=False):
         return jsonify(error="Ranking is busy. Try again shortly."), 429

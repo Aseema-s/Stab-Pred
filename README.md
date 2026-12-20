@@ -2,7 +2,7 @@
 
 ## Research status and remaining validation
 
-Stab-Pred is a screening and benchmarking prototype, not a validated stability predictor. The deployed H/C/N/O graph ranking uses a dimensionless Ising-based score, not a physical formation or dissociation energy; it does not run a trained generative GNN or heavy-element quantum calculations. Track 1 MMFF94 energies are a force-field baseline.
+Stab-Pred is a screening and benchmarking prototype, not a validated stability predictor. The graph screen is limited to 2-8 explicit atoms and connected neutral fixed-valence graphs, with F, Cl, Br and I treated as monovalent. It excludes noble gases but also many other elements, ions, radicals, coordination complexes and solids. It does not cover all combinations or establish physical stability. The deployed H/C/N/O/F/Cl/Br/I graph ranking uses a dimensionless Ising-based score, not a physical formation or dissociation energy; it does not run a trained generative GNN or heavy-element quantum calculations. Track 1 MMFF94 energies are a force-field baseline.
 
 The H2 exact/VQE/ADAPT-VQE benchmark and guarded ScN CAS(6,6) solver are research prototypes. ScN spin ordering and gaps remain provisional; this repository does not establish chemical accuracy for ScN, YO, or Os3N3.
 
@@ -29,7 +29,7 @@ For manual setup, select **New → Web Service**, choose the same repository and
 | Health Check Path | `/healthz` |
 | Environment variable | `PYTHON_VERSION=3.12.12` |
 
-Free web services spin down after 15 minutes without inbound traffic. The first visit after idle may take longer. The API accepts 2–8 explicit H/C/N/O atom symbols and request bodies up to 512 bytes. It allows one ranking at a time and stops a ranking worker after eight seconds. The browser automatically falls back to local scoring when the API is unavailable. Browser ranking supports at most five non-hydrogen atoms within the same eight-atom limit.
+Free web services spin down after 15 minutes without inbound traffic. The first visit after idle may take longer. The API accepts 2–8 explicit H/C/N/O/F/Cl/Br/I atom symbols and request bodies up to 512 bytes. It allows one ranking at a time and stops a ranking worker after eight seconds. The browser automatically falls back to local scoring when the API is unavailable. Browser ranking supports at most five non-hydrogen atoms within the same eight-atom limit.
 
 ### Verify the live service
 
@@ -39,7 +39,7 @@ Set the URL to the one Render assigns.
 BASE=https://YOUR-SERVICE.onrender.com
 curl -fsS "$BASE/healthz"
 curl -fsS -H 'Content-Type: application/json' -d '{"atoms":["H","H","O"]}' "$BASE/api/rank"
-curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"atoms":["H","Cl"]}' "$BASE/api/rank"
+curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"atoms":["H","He"]}' "$BASE/api/rank"
 ```
 
 Expect health status `ok`, a candidate with SMILES `O`, and HTTP 400 for the invalid sample. In the deployed workbench, select **Water** and check that the page reports Python ranking. To exercise fallback, run `python -m http.server 8000`, open [localhost](http://localhost:8000/), and select **Water**. The page should report browser ranking and draw the bond diagram.
@@ -154,7 +154,7 @@ base = "https://REPLACE-WITH-RENDER-ORIGIN".rstrip("/")
 print(urllib.request.urlopen(base + "/healthz").status)
 post = lambda atoms: urllib.request.urlopen(urllib.request.Request(base + "/api/rank", json.dumps({"atoms": atoms}).encode(), {"Content-Type": "application/json"}))
 r = post(["H", "H", "O"]); print(r.status, r.read().decode())
-post(["H", "Cl"])
+post(["H", "He"])
 ```
 Expect health 200, valid rank 200 with a water candidate (SMILES O), and HTTPError 400 for the invalid pair. An error or different response is not a pass.
 3. Open the live UI, select Water and confirm Python ranking is used.

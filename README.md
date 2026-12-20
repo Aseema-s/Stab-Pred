@@ -1,5 +1,18 @@
 # Stab-Pred
 
+## Research status and remaining validation
+
+Stab-Pred is a screening and benchmarking prototype, not a validated stability predictor. The deployed H/C/N/O graph ranking uses a dimensionless Ising-based score, not a physical formation or dissociation energy; it does not run a trained generative GNN or heavy-element quantum calculations. Track 1 MMFF94 energies are a force-field baseline.
+
+The H2 exact/VQE/ADAPT-VQE benchmark and guarded ScN CAS(6,6) solver are research prototypes. ScN spin ordering and gaps remain provisional; this repository does not establish chemical accuracy for ScN, YO, or Os3N3.
+
+To pursue the reference vision, reproducibly train and evaluate a generative model with documented data, splits, leakage checks, and out-of-distribution tests; then independently validate candidate structures and energies.
+
+For ScN, review orbital tracking and compare matched molecular and fragment calculations. YO and Os3N3 require defined geometries, charges and spins, basis/ECP choices, convergence studies, and independent references before stability claims.
+
+Compare the same observable, phase, units, state, and corrections, with source and uncertainty recorded. A bond dissociation energy is not an ionization threshold. The commonly used 1.6 mHa target is about 0.0435 eV; calculate the absolute error against a matched reference before claiming chemical accuracy.
+
+
 ## Deploy to Render
 
 1. In the [Render Dashboard](https://dashboard.render.com/), select **New → Blueprint**.
@@ -31,7 +44,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d
 
 Expect health status `ok`, a candidate with SMILES `O`, and HTTP 400 for the invalid sample. In the deployed workbench, select **Water** and check that the page reports Python ranking. To exercise fallback, run `python -m http.server 8000`, open [localhost](http://localhost:8000/), and select **Water**. The page should report browser ranking and draw the bond diagram.
 
-**Verified Render URL:** _Pending._ Fill this slot with the assigned HTTPS URL after the curl checks and browser fallback checklist above pass.
+**Verified Render URL:** https://stab-pred.onrender.com (smoke-tested on commit `9fafc84`).
 
 ## Track 2 electronic benchmarks
 

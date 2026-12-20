@@ -11,20 +11,26 @@ from .graphs import VALENCE, bond_graphs, structure
 from .ising import ising_score
 
 
-def rank(atoms: Sequence[str]) -> list[tuple[str, float]]:
-    """Return unique candidates ordered by score and then canonical SMILES."""
+def rank_graphs(atoms: Sequence[str]) -> list[dict]:
+    """Return ranked canonical SMILES with the exact explicit-atom scored graph."""
     if isinstance(atoms, str) or not 2 <= len(atoms) <= 8 or any(
         atom not in VALENCE for atom in atoms
     ):
         raise ValueError("Supply 2 to 8 explicit atoms drawn from H, C, N, O, F, Cl, Br and I.")
     atoms = tuple(sorted(atoms))
     estimator = StatevectorEstimator()
-    scores: dict[str, float] = {}
+    scores: dict[str, dict] = {}
     for edges in bond_graphs(atoms):
         smiles = structure(atoms, edges)
         if smiles is not None and smiles not in scores:
-            scores[smiles] = ising_score(len(atoms), edges, estimator)
-    return sorted(scores.items(), key=lambda row: (row[1], row[0]))
+            scores[smiles] = {"smiles": smiles, "score": ising_score(len(atoms), edges, estimator),
+                              "atoms": list(atoms), "edges": [list(edge) for edge in edges]}
+    return sorted(scores.values(), key=lambda row: (row["score"], row["smiles"]))
+
+
+def rank(atoms: Sequence[str]) -> list[tuple[str, float]]:
+    """Backwards-compatible ranked (SMILES, score) pairs."""
+    return [(row["smiles"], row["score"]) for row in rank_graphs(atoms)]
 
 
 def main() -> None:

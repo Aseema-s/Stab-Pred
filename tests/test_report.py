@@ -22,8 +22,12 @@ def test_report_cli_merges_sections_and_preserves_skip_status(tmp_path):
         command.extend((f"--{name}", str(path)))
     subprocess.run([*command, "--out", str(tmp_path / "combined")], check=True)
     output = json.loads((tmp_path / "combined.json").read_text(encoding="utf-8"))
-    assert output == {"schema_version": 1, "track1": track1, "h2": h2,
+    notice = output.pop("interpretation")
+    assert "heuristic proxies" in notice
+    assert "ScN spin-state ordering remains provisional" in notice
+    assert output == {"schema_version": 2, "track1": track1, "h2": h2,
                       "scn_preflight": preflight, "scn_solver": solver}
     markdown = (tmp_path / "combined.md").read_text(encoding="utf-8")
+    assert notice in markdown
     for text in ("C2H4O", "0.74", "review orbital", "Optional PySCF"):
         assert text in markdown

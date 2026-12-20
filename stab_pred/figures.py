@@ -11,10 +11,10 @@ SCORES = {"ising_score": "Ising", "bond_score": "Bond count"}
 
 
 def load_results(report_path, h2_path=None, scn_path=None):
-    """Read a version-one unified report with optional standalone overrides."""
+    """Read a version 1 or 2 unified report with optional standalone overrides."""
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    if not isinstance(report, dict) or report.get("schema_version") != 1:
-        raise ValueError("expected a version-one unified benchmark report")
+    if not isinstance(report, dict) or report.get("schema_version") not in (1, 2):
+        raise ValueError("expected a version 1 or 2 unified benchmark report")
     if h2_path is not None:
         report["h2"] = json.loads(h2_path.read_text(encoding="utf-8"))
     if scn_path is not None:
@@ -115,6 +115,7 @@ def write_plots(report, output):
         figure = Figure(figsize=(7.4, 4.8), layout="constrained")
         FigureCanvasAgg(figure)
         plot(figure, *data)
+        figure.suptitle("Track 1 scores: proxies, not validated stability; ScN ordering provisional", fontsize=9)
         path = output / filename
         figure.savefig(path, dpi=160)
         paths.append(path)

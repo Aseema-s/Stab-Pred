@@ -1,6 +1,6 @@
 # Release notes (draft)
 
-Base: main at 0c7aaf0. This is a draft, not a claim that live deployment or artifact checks have passed.
+Base: aca8326. Draft: CI for these changes and live deployment sign-off are pending.
 
 ## Track 1: molecular ranking
 MMFF94 is a force-field baseline, not an electronic-structure reference. External panels validate schema, formula, canonical SMILES, finite energies and one accepted unit per panel.
@@ -12,3 +12,11 @@ H2 compares exact diagonalization with VQE and ADAPT-VQE on the same Hamiltonian
 
 ## Release and paper artifacts
 Download the stab-pred-benchmark-report artifact from the latest successful Track 1 GitHub Actions run. Attach benchmark-report.json, benchmark-report.md and all three PNG plots to the release or paper package. Record the actual run URL and commit, and review the ScN warnings and skipped points.
+
+## v1 scope and interpretation
+Neutral 2D graph screening covers H, C, N, O, F, Cl, Br and I, with 2-8 explicit atoms.
+Noble gases are excluded. Other elements, ions, radicals, hypervalent species, complexes, metals and crystals are deferred.
+Graph, force-field and Ising scores are heuristic proxies, not validated physical or thermodynamic stability.
+ScN spin-state ordering remains provisional. The H/C/N/O reference-panel schema is unchanged.
+API busy and timeout responses use 503 and Retry-After; invalid input uses 400. The lock is per process.
+Windows-safe tests passed locally; Linux RDKit/Qiskit, live Render and browser sign-off remain pending.

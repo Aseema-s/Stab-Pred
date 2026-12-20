@@ -141,11 +141,11 @@ python -m stab_pred.figures benchmark-report.json --out-dir figures --plots
 
 Markdown output is available without Matplotlib. Use `--h2 h2.json` or `--scn-solver scn-solver.json` to override those sections with standalone records. A missing plotting dependency skips PNG generation and preserves the Markdown tables.
 
-Keep the **Verified Render URL** slot pending until the live HTTPS and browser-fallback checks above pass. Verify credential hygiene by inspecting tracked paths and local filenames only. Keep Firebase Admin SDK JSON outside the repository checkout.
+Keep the verified Render URL pending until live HTTPS and browser-fallback checks pass.
 
 
 ## Render deployment and smoke verification
-Verified Render URL: https://stab-pred.onrender.com (replace only after the checks below).
+Verified Render URL: pending live checks.
 1. In Render choose New -> Blueprint, select this repository and main, and wait for Live. Use the actual HTTPS origin below.
 2. On Windows, macOS or Linux, start `python` and enter the following, replacing the placeholder with that origin:
 ```python
@@ -159,3 +159,28 @@ post(["H", "He"])
 Expect health 200, valid rank 200 with a water candidate (SMILES O), and HTTPError 400 for the invalid pair. An error or different response is not a pass.
 3. Open the live UI, select Water and confirm Python ranking is used.
 4. From the repository root run `python -m http.server 8000`, open http://localhost:8000, select Water and check browser fallback and the bond diagram. Record the verified URL above only after live checks pass.
+
+## v1 release verification
+The classifier describes declared scope; atom symbols alone cannot establish charge, spin, valence, geometry or physical stability.  Outside-scope species are deferred research, not predictions.
+The H/C/N/O reference-panel contract is unchanged; eight-element graph records and Track 2 electronic-structure records are separate. Combined reports use schema 2.
+Linux CI must run the RDKit and Qiskit suites. On Windows with blocked RDKit DLL, run:
+`python -m pytest tests/test_capabilities.py tests/test_api.py -k "not rank_api and not worker_timeout and not hcl" -q`
+`python -m pytest tests/test_report.py tests/test_figures.py -q`
+After deploy, record the revision and cold-start time. Time the first H/Cl request and two sequential retries.
+Expect 200 for each and 400 for H/He. Inspect access and worker logs for timeouts, restarts and 503 codes.
+Busy and timeout 503 responses include Retry-After. A longer timeout alone is not proof of a fix.
+The slot lock is per process; retain the single Gunicorn worker configuration.
+In a POSIX shell set BASE to the actual Render origin, then run:
+`curl -i -w '\n%{time_total}\n' -H 'Content-Type: application/json' -d '{"atoms":["H","Cl"]}' "$BASE/api/rank`
+`curl -i -H 'Content-Type: application/json' d '{"atoms":["H","He"]}' "$BASE/api/rank"`
+Open Actions, select the successful run for the release commit, and download the benchmark artifact.
+Unzip it. Attach benchmark-report.json, benchmark-report.md and the PNG plots to the release or paper.
+Record the run and commit; use only observed results.
+## Git release commands
+Review the base and remote first. In the v1-hardening worktree:
+`git status --short`
+`git add README.md RELEASE_NOTES.md app.py index.html stab_pred/capabilities.py stab_pred/cli.py stab_pred/figures.py stab_pred/report.py tests/test_api.py tests/test_capabilities.py tests/test_figures.py tests/test_report.py`
+`git commit -m "Harden v1 screening boundaries"`
+`git push origin v1-hardening`
+Open a PR to main; merge only after Linux CI passes. Check Render after deploy before release.
+For a direct update, fast-forward main to the verified commit, then `git push origin main`.

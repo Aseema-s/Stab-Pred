@@ -37,6 +37,8 @@ def main() -> None:
     except ValueError as error:
         parser.error(str(error))
 
+    print("Graph, force-field and Ising scores are heuristic proxies, not validated physical or thermodynamic stability. "
+          "ScN spin-state ordering remains provisional.")
     if not rows:
         print("No candidate in the supported valence model.")
     for smiles, score in rows:

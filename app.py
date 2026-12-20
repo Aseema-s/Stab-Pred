@@ -68,3 +68,43 @@ def rank_api():
         rank_slot.release()
 
     return jsonify(candidates=[{"smiles": smiles, "score": score} for smiles, score in rows], notice="Scores are heuristic proxies, not validated physical or thermodynamic stability. Graph, force-field and Ising scores are proxies. ScN spin-state ordering remains provisional.")
+
+
+SCREEN_WORKER = """
+import json, sys
+from stab_pred.screening import screen
+try:
+    print(json.dumps(screen(json.load(sys.stdin)), allow_nan=False))
+except ValueError as exc:
+    print(json.dumps({"error": str(exc)}))
+"""
+
+
+@app.post("/api/screen")
+def screen_api():
+    """Run the bounded combination screen in the shared isolated ranking slot."""
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or set(payload) != {"inputs"}:
+        return jsonify(error="Supply an inputs array."), 400
+    if not rank_slot.acquire(blocking=False):
+        return jsonify(error="Ranking is busy. Try again shortly.", code="busy"), 503, {"Retry-After": "3"}
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", SCREEN_WORKER], input=json.dumps(payload),
+            capture_output=True, text=True, cwd=ROOT, timeout=RANK_TIMEOUT, check=True,
+        )
+        report = json.loads(result.stdout)
+        if not isinstance(report, dict):
+            raise ValueError("Invalid screen worker output")
+        if "error" in report:
+            return jsonify(error=report["error"]), 400
+        if not isinstance(report.get("groups"), list):
+            raise ValueError("Invalid screen worker output")
+        return jsonify(report)
+    except subprocess.TimeoutExpired:
+        return jsonify(error="Screening exceeded the server time limit.", code="timeout"), 503, {"Retry-After": "3"}
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        app.logger.exception("Combination screen worker failed")
+        return jsonify(error="Python screening is temporarily unavailable."), 503
+    finally:
+        rank_slot.release()

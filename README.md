@@ -13,6 +13,43 @@ For ScN, review orbital tracking and compare matched molecular and fragment calc
 Compare the same observable, phase, units, state, and corrections, with source and uncertainty recorded. A bond dissociation energy is not an ionization threshold. The commonly used 1.6 mHa target is about 0.0435 eV; calculate the absolute error against a matched reference before claiming chemical accuracy.
 
 
+## Interactive combination workbench
+
+The workbench accepts one to three inputs with a per-input type: simple molecular formula (`H2O`), explicit atom symbols (`H H O`), or connected neutral molecular SMILES (`O`). SMILES is converted to its explicit atom inventory by RDKit; the input connectivity is **not** treated as a reaction constraint. Every distinct nonempty subset of inputs with at least two atoms is enumerated separately (up to seven subsets; repeated inventories are grouped with their original input indices). The entire request is limited to eight explicit atoms and five non-hydrogen atoms. The supported elements are H, C, N, O, F, Cl, Br and I; all noble gases (He, Ne, Ar, Kr, Xe, Rn, Og) are rejected, as are other unsupported elements, including P/S. Their chemistry needs independently validated models; this release does not merge the separate P/S work.
+
+For each inventory, enumerate connected graphs with exact fixed valence budgets and single/double/triple bonds. RDKit sanitizes and canonicalizes the structures and rejects radicals. The Qiskit statevector proxy is
+
+```text
+W = sum of bond orders
+E_proxy = -sum over bonds (i,j) [w_ij / W * product cos(pi*w_kl/8)]
+```
+
+The product includes edges `(k,l)` with exactly one endpoint in `{i,j}`. Lower scores are ordered within one inventory only. They are dimensionless, not formation or dissociation energies. The browser-only fallback computes the same analytical expression with graph-isomorphism deduplication but **does not** perform RDKit sanitization or generate canonical SMILES. Formula and explicit atom input are available offline; SMILES needs the API.
+
+Hover, click, or keyboard-focus a graph node, bond, or candidate to inspect fixed target valence, occupied bond-order sum, and remaining capacity. The study lab provides side-by-side same-formula candidate comparison, interactive missing-valence challenges, electron bookkeeping, and explanations of rejected cases. These are educational models, not electronic structure calculations.
+
+**Safety boundary:** No score, graph, or absence of a candidate establishes reaction feasibility, mixture compatibility, toxicity, kinetic stability, or laboratory safety. The screen cannot account for conditions, intermediates or hazardous products. It does not produce reaction instructions or safety clearance. Review safety data sheets (SDS) and obtain qualified chemical-safety review before experimental work.
+
+### Run and verify
+
+```sh
+python -m pip install -r requirements.txt pytest
+python -m flask --app app run --port 8000
+# In another terminal:
+python -m pytest -q
+node tests/test_browser.cjs
+python -m stab_pred.cli H H O
+```
+
+Open `http://localhost:8000/`. Choose Water, then C2H4O isomers, or add up to three inputs. The API response includes independent groups, formula and input indices, exact explicit scored atoms and edges, canonical SMILES and score, `method`, and `safety_status: not_assessed`. `/api/rank` retains its prior contract.
+
+```sh
+curl -fsS -H 'Content-Type: application/json' -d '{"inputs":[{"type":"formula","value":"H2"},{"type":"atoms","value":"O"}]}' "$BASE/api/screen"
+curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"inputs":[{"type":"formula","value":"He"}]}' "$BASE/api/screen"
+```
+
+The first example should return an H2 inventory and an H2O inventory; the second should return HTTP 400. `503` means the shared ranking worker is unavailable, occupied or timed out. These are expected checks, not recorded deployment results.
+
 ## Deploy to Render
 
 1. In the [Render Dashboard](https://dashboard.render.com/), select **New → Blueprint**.
@@ -25,11 +62,11 @@ For manual setup, select **New → Web Service**, choose the same repository and
 | Setting | Value |
 | --- | --- |
 | Build Command | `python -m pip install -r requirements.txt` |
-| Start Command | `gunicorn --workers 1 --threads 2 --bind 0.0.0.0:$PORT app:app` |
+| Start Command | `gunicorn --workers 1 --threads 2 --timeout 45 --bind 0.0.0.0:$PORT app:app` |
 | Health Check Path | `/healthz` |
 | Environment variable | `PYTHON_VERSION=3.12.12` |
 
-Free web services spin down after 15 minutes without inbound traffic. The first visit after idle may take longer. The API accepts 2–8 explicit H/C/N/O/F/Cl/Br/I atom symbols and request bodies up to 512 bytes. It allows one ranking at a time and stops a ranking worker after eight seconds. The browser automatically falls back to local scoring when the API is unavailable. Browser ranking supports at most five non-hydrogen atoms within the same eight-atom limit.
+Free web services spin down after 15 minutes without inbound traffic. The first visit after idle may take longer. The API accepts 2–8 explicit H/C/N/O/F/Cl/Br/I atom symbols and request bodies up to 512 bytes. It allows one ranking at a time and stops a ranking worker after 30 seconds. The browser automatically falls back to local scoring when the API is unavailable. Browser ranking supports at most five non-hydrogen atoms within the same eight-atom limit.
 
 ### Verify the live service
 
@@ -42,9 +79,9 @@ curl -fsS -H 'Content-Type: application/json' -d '{"atoms":["H","H","O"]}' "$BAS
 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"atoms":["H","He"]}' "$BASE/api/rank"
 ```
 
-Expect health status `ok`, a candidate with SMILES `O`, and HTTP 400 for the invalid sample. In the deployed workbench, select **Water** and check that the page reports Python ranking. To exercise fallback, run `python -m http.server 8000`, open [localhost](http://localhost:8000/), and select **Water**. The page should report browser ranking and draw the bond diagram.
+Expect health status `ok`, a candidate with SMILES `O`, and HTTP 400 for the invalid sample. In the deployed workbench, select **Water** and check for the Python · RDKit + Qiskit badge and an interactive graph. To exercise fallback, copy only `index.html` into an otherwise empty temporary directory, serve that directory with `python -m http.server 8000 --bind 127.0.0.1`, open [localhost](http://localhost:8000/), and select **Water**. Expect the Browser · graph only badge, an O/H/H graph with two single bonds, and a zero remaining valence inspector.
 
-**Verified Render URL:** https://stab-pred.onrender.com (smoke-tested on commit `9fafc84`).
+**Previously recorded Render URL:** https://stab-pred.onrender.com (historical smoke test recorded for `9fafc84`). The current workbench deployment SHA and live smoke tests must be confirmed in Render after deploying this commit.
 
 ## Track 2 electronic benchmarks
 

@@ -1,261 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Molecular Stability Prediction — Quantum &amp; Cheminformatics Studio</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Inter & JetBrains Mono Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            surface: {
-              950: '#070b14',
-              900: '#0c1322',
-              850: '#111a2e',
-              800: '#16223b',
-              700: '#1e2e4f',
-            },
-            quantum: {
-              cyan: '#38bdf8',
-              violet: '#a78bfa',
-              emerald: '#34d399',
-              amber: '#fbbf24',
-              rose: '#fb7185',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    :root {
-      color-scheme: dark;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #070b14;
-      color: #e2e8f0;
-      overflow-x: hidden;
-    }
-
-    /* Subtle ambient quantum grid & glow */
-    .quantum-bg {
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.09), transparent 42%),
-        radial-gradient(circle at 85% 18%, rgba(167, 139, 250, 0.09), transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.06), transparent 50%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-    }
-
-    /* Smooth panel reveal animation */
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.99);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .animate-panel {
-      animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    /* Flowing pipeline connector pulse */
-    @keyframes flowPulse {
-      0% {
-        transform: translateX(-100%);
-        opacity: 0;
-      }
-      30% {
-        opacity: 1;
-      }
-      70% {
-        opacity: 1;
-      }
-      100% {
-        transform: translateX(240%);
-        opacity: 0;
-      }
-    }
-
-    .pipeline-pulse {
-      animation: flowPulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    /* Subtle orbital/bond breathing animation on molecular SVG */
-    @keyframes orbitalBreath {
-      0%, 100% {
-        transform: scale(1);
-        opacity: 0.72;
-      }
-      50% {
-        transform: scale(1.045);
-        opacity: 1;
-      }
-    }
-
-    .orbital-breath {
-      transform-origin: center;
-      animation: orbitalBreath 3.6s ease-in-out infinite;
-    }
-
-    @keyframes slowSpin {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .orbit-ring-slow {
-      transform-origin: center;
-      animation: slowSpin 22s linear infinite;
-    }
-
-    .orbit-ring-reverse {
-      transform-origin: center;
-      animation: slowSpin 30s linear infinite reverse;
-    }
-
-    /* Custom scrollbar for dense tables/lists */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0c1322;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e2e4f;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334b7a;
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stab-Pred | Molecular Screening Workbench</title>
+<style>
+:root{color-scheme:dark;--bg:#090e19;--panel:#111b2b;--line:#26354b;--muted:#95a8be;--ink:#e8f0fa;--cyan:#57d9cb;--blue:#80acff;--amber:#f2c980}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 83% 0,#142438 0,transparent 55%),var(--bg);font:15px/1.55 system-ui,sans-serif;color:var(--ink)}button,input,select{font:inherit}button,select,input{border:1px solid var(--line);border-radius:8px;background:#0b1524;color:var(--ink);padding:10px 12px}button{cursor:pointer}button:hover,button:focus-visible,select:focus-visible,input:focus-visible{border-color:var(--cyan);outline:none}button:disabled{opacity:.45;cursor:not-allowed}button.active,button[aria-pressed=true]{border-color:var(--cyan);background:#143a40;color:#b7fff1}.primary{background:var(--cyan);color:#072822;border:0;font-weight:750}.primary:hover{background:#8cf1df}.wrap{max-width:1420px;margin:auto;padding:0 30px}header{border-bottom:1px solid var(--line);background:#0b1320d9;position:sticky;top:0;z-index:4}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:750;letter-spacing:-.5px}.mark{width:34px;height:34px;border:1px solid #4d9b99;border-radius:9px;display:grid;place-items:center;color:var(--cyan);font-size:23px}.tabs{display:flex;gap:7px}.tabs button{background:none;border-color:transparent}.tabs button.active{border-color:var(--line);background:#182a3a}main{padding-top:30px;padding-bottom:40px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin:0 0 24px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.6px;color:var(--cyan);text-transform:uppercase}h1{font-size:clamp(27px,4vw,42px);line-height:1.12;margin:5px 0 9px;letter-spacing:-1.5px}h2{font-size:19px;letter-spacing:-.3px;margin:0 0 13px}h3{font-size:15px;margin:0 0 8px}p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}.badge{white-space:nowrap;border:1px solid #3a535b;background:#132f34;color:#a4f6e8;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:650}.alert{border:1px solid #65523a;border-left:4px solid var(--amber);background:#28241c;padding:13px 17px;border-radius:10px;color:#f0d8ae;margin-bottom:21px}.grid{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:18px;align-items:start}.panel{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:20px;min-width:0}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.inputs{display:grid;gap:10px}.input-row{display:grid;grid-template-columns:94px minmax(0,1fr) 36px;gap:7px}.input-row input,.input-row select{width:100%;min-width:0}.remove{padding:8px;color:var(--muted)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}.chips button{font-size:12px;padding:6px 9px}.full{width:100%}.rule{border-top:1px solid var(--line);margin:17px 0}.status{color:var(--muted);margin:0 0 14px;min-height:24px}.results-grid{display:grid;grid-template-columns:minmax(190px, .75fr) minmax(0,1.4fr);gap:15px}.group{border:1px solid var(--line);border-radius:9px;margin-bottom:9px;padding:8px;background:#0e1827}.group h3{color:var(--blue);font:700 14px system-ui;margin:2px 5px 6px}.candidate{display:flex;justify-content:space-between;gap:8px;text-align:left;width:100%;padding:9px;margin-top:5px;font-size:13px}.candidate span{overflow-wrap:anywhere}.mono{font-family:ui-monospace,Consolas,monospace}.diagram{background:#0a1321;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}.diagram svg{width:100%;display:block;min-height:210px;background-image:radial-gradient(#31435a 1px,transparent 1px);background-size:22px 22px}.inspector{border-top:1px solid var(--line);padding:13px;min-height:105px}.inspector p{margin:2px 0}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 0}.stat{background:#17263a;padding:9px;border-radius:8px;text-align:center}.stat strong{display:block;font-size:20px;color:var(--cyan)}.stat small{color:var(--muted);font-size:11px}.legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:10px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.study-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.study-grid .panel{height:100%}.compare-select{width:100%;margin-bottom:10px}.wide{grid-column:1/-1}.challenge{font-size:26px;font-weight:700;color:var(--blue);padding:20px;text-align:center;background:#0c1829;border:1px solid var(--line);border-radius:9px}.stages{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.case{padding:12px 0;border-bottom:1px solid var(--line)}.case:last-child{border:0}.case strong{color:var(--amber)}.bond{cursor:pointer}.atom{cursor:pointer}.bond:focus-visible,.atom:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12px}a{color:var(--blue)}[hidden]{display:none!important}@media(max-width:1000px){.grid,.results-grid{grid-template-columns:1fr}.hero{align-items:start}.panel{padding:16px}}@media(max-width:650px){.wrap{padding-left:14px;padding-right:14px}header .wrap{flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:6px}.tabs button{padding:7px}.brand{font-size:17px}.hero{display:block}.hero .badge{display:inline-block}.study-grid{grid-template-columns:1fr}.input-row{grid-template-columns:85px minmax(0,1fr) 32px}.grid{gap:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
 </head>
-<body class="quantum-bg min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
-  <!-- Toast / Status Notification Banner (replaces alert()) -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-sky-400/30 bg-surface-850/95 px-4 py-3 text-xs text-slate-100 shadow-2xl backdrop-blur-md transition-all">
-    <div class="flex items-start gap-2.5">
-      <span id="toastDot" class="mt-1 h-2 w-2 shrink-0 rounded-full bg-sky-400 animate-ping"></span>
-      <p id="toastMessage" class="leading-relaxed"></p>
-    </div>
-  </div>
-
-  <!-- Top Navigation & UI Layout Switcher -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-surface-950/85 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-      <!-- Brand & Research Title -->
-      <div class="flex items-center gap-3">
-        <div class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/30 bg-gradient-to-br from-sky-500/20 via-violet-500/15 to-emerald-500/20 shadow-inner">
-          <svg class="h-6 w-6 text-sky-300" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="4" fill="currentColor" />
-            <ellipse cx="18" cy="18" rx="14" ry="6" stroke="currentColor" stroke-width="1.5" class="orbit-ring-slow" opacity="0.8" />
-            <ellipse cx="18" cy="18" rx="14" ry="6" transform="rotate(60 18 18)" stroke="#a78bfa" stroke-width="1.5" opacity="0.8" />
-            <circle cx="30" cy="14" r="2.2" fill="#34d399" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-sm font-bold tracking-tight text-white sm:text-base">
-              Molecular Stability Prediction
-            </h1>
-
-          </div>
-          <p class="text-xs text-slate-400">
-            Molecular graph screening and electronic-structure benchmarks
-          </p>
-        </div>
-      </div>
-
-      <!-- 4 UI Layout Switcher -->
-      <nav aria-label="UI Layout Styles" class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-surface-900/90 p-1">
-        <button data-layout="workbench" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
-          <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
-          <span>Pipeline Workbench</span>
-        </button>
-        <button data-layout="lab" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
-          <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
-          <span>Scientific Lab</span>
-        </button>
-        <button data-layout="explorer" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          <span>Minimalist Explorer</span>
-        </button>
-        <button data-layout="studio" class="layout-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200">
-          <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-          <span>Dual-Track Studio</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <p role="note" class="mx-auto max-w-7xl px-4 py-3 text-sm text-amber-300">
-    Graph, force-field, and Ising scores are heuristic proxies, not validated physical or thermodynamic stability. ScN spin-state ordering remains provisional.
-  </p>
-  <!-- Main Dynamic Workspace Container -->
-  <main id="appContainer" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
-
-    <div role="status" id="status" class="text-sm text-sky-200"></div>
-    <section id="track1" class="rounded-2xl border border-slate-800 bg-surface-900/90 p-5">
-      <h2 class="text-lg font-semibold text-white">Molecular graph screening</h2>
-      <form id="atomForm" class="mt-4 flex flex-wrap items-end gap-3">
-        <label class="flex min-w-48 flex-1 flex-col gap-2 text-sm text-slate-300">
-          Atom symbols
-          <input id="atoms" value="C C H H H H O" required spellcheck="false"
-            class="rounded-xl border border-slate-700 bg-surface-950 p-3 text-white" />
-        </label>
-        <button class="rounded-xl bg-sky-300 px-4 py-3 font-semibold text-slate-950">Generate and score</button>
-      </form>
-      <div id="presets" class="my-4 flex flex-wrap gap-2"></div>
-      <p class="text-sm text-slate-400">Only neutral, connected, fixed-valence graphs using H, C, N, O, F, Cl, Br or I are supported (2 to 8 explicit atoms). Charges, radicals, metals and other elements are unsupported. Python ranking uses RDKit and Qiskit. Both Python and browser scores are dimensionless Ising-model scores, not physical energies or validated stability predictions. When the server is unavailable, this page can calculate a dimensionless Ising score and draw bond graphs in your browser.</p>
-      <div id="results" class="mt-5 grid gap-4 lg:grid-cols-2">
-        <div id="candidates" class="space-y-2"></div>
-        <figure class="rounded-xl border border-slate-800 bg-surface-950/80 p-3">
-          <svg id="graph" role="img" aria-label="Selected molecular bond graph" viewBox="0 0 320 245" class="w-full max-h-64"></svg>
-          <figcaption class="text-center text-xs text-slate-400">Connectivity diagram. Positions are schematic.</figcaption>
-        </figure>
-      </div>
-    </section>
-    <section id="track2" class="rounded-2xl border border-slate-800 bg-surface-900/90 p-5">
-      <h2 class="text-lg font-semibold text-white">Electronic-structure lab</h2>
-      <p class="mt-2 text-sm text-violet-200">Planned benchmark · No solver connected</p>
-      <label class="mt-4 block text-sm text-slate-300">Benchmark system
-        <select id="system" class="mt-2 block w-full rounded-xl border border-slate-700 bg-surface-950 p-3 text-white">
-          <option value="H₂">H₂ · bond-length scan</option>
-          <option value="ScN">ScN · gas-phase diatomic</option>
-          <option value="YO">YO · gas-phase diatomic</option>
-          <option value="Os₃N₃">Os₃N₃ · cluster</option>
-        </select>
-      </label>
-      <p id="benchmark" class="mt-4 text-sm leading-relaxed text-slate-300"></p>
-    </section>
-  </main>
-
-  <script>
-
+<body>
+<header><div class="wrap"><div class="brand"><div class="mark" aria-hidden="true">⎔</div>Stab-Pred</div><nav class="tabs" aria-label="Pages"><button class="active" data-tab="screen">Workbench</button><button data-tab="study">Study lab</button><button data-tab="methods">Methods</button></nav></div></header>
+<main class="wrap">
+<div class="hero"><div><div class="eyebrow">Quantum chemistry workbench</div><h1>Molecular combination screening</h1><p class="muted">Explore atom inventories, compare connected structures and inspect every bond.</p></div><span class="badge" id="engine">Awaiting screening</span></div>
+<div class="alert"><strong>Pre-lab research only · Safety not assessed.</strong> Rankings are dimensionless graph proxies, not reaction predictions, compatibility tests, or validated thermodynamic energies. No result authorizes mixing or lab work. Review SDS and obtain qualified safety assessment.</div>
+<section id="screen" class="grid">
+<aside class="panel"><h2>Input inventories</h2><p class="muted small">Enter 1–3 inputs. Every nonempty subset is screened separately. Combined limit: 8 explicit atoms, 5 non-H atoms.</p><form id="atomForm"><div id="inputs" class="inputs"></div><div class="row" style="margin:12px 0"><button id="addInput" type="button">+ Add input</button><button id="clear" type="button">Reset</button></div><h3>Supported elements</h3><div id="elementChips" class="chips"></div><p class="muted small">Noble gases are excluded. Other elements (including P/S), ions, radicals, metals and variable-valence chemistry are outside this model.</p><div class="rule"></div><h3>Explore examples</h3><div class="chips" id="presets"></div><button id="submit" class="primary full" type="submit">Screen combinations</button></form><div class="rule"></div><h3>Interpretation</h3><p class="muted small">Lower Ising scores indicate lower proxy expectation only within the same atom inventory. Inputs contribute atoms, not reaction pathways; no yields or hazards are inferred.</p></aside>
+<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Candidate explorer</h2><span class="muted small">Ranked within formula</span></div><p id="status" role="status" class="status">Choose an input to begin.</p><div class="results-grid"><div id="candidates"></div><div><div class="diagram"><svg id="graph" viewBox="0 0 400 290" role="group" aria-label="Interactive molecular bond graph"></svg><div id="inspector" class="inspector" aria-live="polite"><p class="muted">Select a candidate, atom or bond to inspect valence.</p></div></div><div id="legend" class="legend"></div><button id="studySelection" class="full" type="button" disabled>Compare in study lab →</button></div></div></div>
+</section>
+<section id="study" hidden><div class="study-grid"><div class="panel wide"><div class="row" style="justify-content:space-between"><h2>Same-inventory comparison</h2><button id="loadIsomers" type="button">Load C₂H₄O isomers</button></div><p class="muted">Choose two structures from the same formula. Focus or hover on a bond or atom to inspect its valence.</p><select id="studyGroup" class="compare-select" aria-label="Formula for comparison"></select><div class="study-grid"><div><select id="choiceA" class="compare-select" aria-label="First structure"></select><div class="diagram"><svg id="graphA" viewBox="0 0 400 290" role="group" aria-label="First structure"></svg><div id="inspectA" class="inspector"></div></div></div><div><select id="choiceB" class="compare-select" aria-label="Second structure"></select><div class="diagram"><svg id="graphB" viewBox="0 0 400 290" role="group" aria-label="Second structure"></svg><div id="inspectB" class="inspector"></div></div></div></div><p id="difference" class="muted small" style="margin-top:10px"></p></div>
+<div class="panel"><h2>Bond-order challenge</h2><p class="muted small">Find the missing bond-order units needed to fill the target atom's model valence.</p><div id="challenge" class="challenge"></div><div id="answers" class="chips"></div><p id="feedback" role="status" class="small"></p><button id="nextChallenge" type="button">Next challenge</button></div><div class="panel"><h2>Electron bookkeeping</h2><p class="muted small">Walk through the selected graph, not a quantum wavefunction.</p><div id="walkSteps" class="stages"></div><div id="walkText" class="small"></div></div><div class="panel wide"><h2>Failure &amp; hazard review</h2><div class="case"><strong>No connected candidate</strong><p class="muted small">The fixed valence or connectivity constraints may be incompatible. It does not establish that the input cannot exist under other charge, spin or coordination regimes.</p></div><div class="case"><strong>Valid graph ≠ safe mixture</strong><p class="muted small">Exothermicity, reactive intermediates, pressure, concentration, temperature, kinetics and incompatibilities are not modeled. Do not infer safe handling from a score. Obtain SDS and qualified review.</p></div><div class="case"><strong>Scope rejection</strong><p class="muted small">Noble gases are excluded. Ions, radicals, unsupported elements, and multi-component SMILES are rejected rather than approximated as validated structures.</p></div></div></div></section>
+<section id="methods" hidden><div class="study-grid"><div class="panel"><h2>Graph &amp; Ising proxy</h2><p>Connected graph candidates exactly fill fixed valence budgets: H 1, C 4, N 3, O 2; F, Cl, Br, I 1. Each bond order w ∈ {1, 2, 3} defines an RXX(πw/8) gate.</p><p class="mono" style="overflow-wrap:anywhere">E = −Σ (wᵢⱼ / W) · ∏ cos(πwₖₗ/8)</p><p class="muted small">W is total bond order. The product runs over edges with exactly one endpoint in the measured pair (i,j). The score is dimensionless; a lower value is not evidence of a lower physical energy. Python validates with RDKit, evaluates with Qiskit; browser fallback uses analytical expectations and labelled graph matching only.</p></div><div class="panel"><h2>Electronic-structure research</h2><p>Track 2 is an independent benchmark pipeline, not a live prediction service.</p><p><strong>H₂ scan:</strong> Exact diagonalization, VQE and ADAPT-VQE in the same singlet sector.</p><p><strong>ScN:</strong> LANL2DZ ECP and guarded CAS(6,6). Orbital review and spin-state ordering remain provisional.</p><p class="muted small">No electronic-structure calculations or measured energies are inferred from this interface. See the repository benchmark documentation for reproducible runs.</p><a href="https://github.com/Aseema-s/Stab-Pred">Research repository ↗</a></div></div></section>
+</main><footer class="footer"><div class="wrap">Stab-Pred · Research prototype · No laboratory safety clearance or thermodynamic guarantee.</div></footer>
+<script>
+// Legacy /api/rank remains available for explicit atom requests.
 const valence = { H: 1, C: 4, N: 3, O: 2, F: 1, Cl: 1, Br: 1, I: 1 };
 const colors = { H: "#e2e8f0", C: "#38bdf8", N: "#a78bfa", O: "#fb7185", F: "#4ade80", Cl: "#22c55e", Br: "#f59e0b", I: "#c084fc" };
 const presets = { Water: "H H O", Methanimine: "C H H H N", "C₂H₄O isomers": "C C H H H H O" };
@@ -337,173 +103,113 @@ function generate(atoms) {
   return [...candidates.values()].sort((a, b) => a.score - b.score);
 }
 
-function parseAtoms(value, browserOnly = false) {
-  const atoms = value.trim().split(/[\s,]+/).filter(Boolean);
-  if (atoms.length < 2 || atoms.length > 8 ||
-      atoms.some(atom => !Object.hasOwn(valence, atom))) {
-    throw new Error("Use 2 to 8 atom symbols (H, C, N, O, F, Cl, Br, I).");
+
+const noble = new Set(['He','Ne','Ar','Kr','Xe','Rn','Og']);
+function validateSymbols(atoms) {
+  for (const atom of atoms) {
+    if (noble.has(atom)) throw Error(`Noble gas ${atom} is excluded.`);
+    if (!Object.hasOwn(valence, atom)) throw Error(`Unsupported element ${atom}; use H, C, N, O, F, Cl, Br, I.`);
   }
-  if (browserOnly && atoms.filter(atom => atom !== "H").length > 5) {
-    throw new Error("Browser ranking supports at most 5 non-hydrogen atoms.");
-  }
+}
+function parseInventory(type, value) {
+  value = value.trim();
+  if (!value || value.length > 80) throw Error('Each input must contain 1–80 characters.');
+  let atoms = [];
+  if (type === 'atoms') {
+    atoms = value.split(/[\s,]+/);
+    if (atoms.some(a => !/^[A-Z][a-z]?$/.test(a))) throw Error('Use space-separated element symbols.');
+  } else if (type === 'formula') {
+    const matches = [...value.matchAll(/([A-Z][a-z]?)([1-9][0-9]*)?/g)];
+    if (!matches.length || matches.map(m => m[0]).join('') !== value) throw Error('Enter a simple formula such as H2O.');
+    for (const [, symbol, n] of matches) {
+      validateSymbols([symbol]);
+      const count = Number(n || 1);
+      if (count > 8 || atoms.length + count > 8) throw Error('At most 8 explicit atoms across all inputs.');
+      atoms.push(...Array(count).fill(symbol));
+    }
+  } else throw Error('Browser fallback supports formulas and atom lists only; SMILES requires Python/RDKit.');
+  validateSymbols(atoms);
+  if (!atoms.length || atoms.length > 8) throw Error('At most 8 explicit atoms across all inputs.');
   return atoms;
 }
-
-const $ = id => document.getElementById(id);
-const buttonStyle = "rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-sky-400";
-let selectedLayout = "workbench";
-let candidates = [];
-let requestId = 0;
-
-function showGraph(candidate) {
-  const svg = $("graph");
-  svg.replaceChildren();
-  if (!candidate) return;
-  const points = candidate.atoms.map((_, index) => {
-    const angle = 2 * Math.PI * index / candidate.atoms.length - Math.PI / 2;
-    return [160 + 96 * Math.cos(angle), 122 + 96 * Math.sin(angle)];
-  });
-  function draw(tag, attrs, label) {
-    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-    if (label) element.textContent = label;
-    svg.append(element);
+function formulaOf(atoms) {
+  const symbols = [...new Set(atoms)].sort();
+  if (symbols.includes('C')) { symbols.splice(symbols.indexOf('C'),1); if(symbols.includes('H')) {symbols.splice(symbols.indexOf('H'),1);symbols.unshift('H');} symbols.unshift('C'); }
+  return symbols.map(a => {const n=atoms.filter(x => x===a).length;return a+(n>1?n:'');}).join('');
+}
+function screenLocal(inputs) {
+  if (!Array.isArray(inputs) || inputs.length<1 || inputs.length>3) throw Error('Supply 1–3 inputs.');
+  const inventories=inputs.map(x=>parseInventory(x.type,x.value));
+  const all=inventories.flat();
+  if(all.length<2||all.length>8) throw Error('Supply 2–8 explicit atoms across all inputs.');
+  if(all.filter(a=>a!=='H').length>5) throw Error('At most 5 non-hydrogen atoms across all inputs.');
+  const found=new Map();
+  for(let size=1;size<=inventories.length;size++) for(let mask=1;mask<1<<inventories.length;mask++) {
+    const indices=inventories.map((_,i)=>i).filter(i=>mask&(1<<i));
+    if(indices.length!==size) continue;
+    const atoms=indices.flatMap(i=>inventories[i]).sort();
+    if(atoms.length<2) continue;
+    const key=atoms.join(',');
+    if(!found.has(key)) found.set(key,{formula:formulaOf(atoms),atoms,sources:[],candidates:generate(atoms).map((g,i)=>({...g,smiles:null,label:`Graph ${i+1}`}))});
+    found.get(key).sources.push(indices.map(i=>i+1));
   }
-  candidate.edges.forEach(([i, j, order]) => {
-    const [x1, y1] = points[i];
-    const [x2, y2] = points[j];
-    const length = Math.hypot(x2 - x1, y2 - y1);
-    for (let line = 0; line < order; line++) {
-      const offset = 5 * (line - (order - 1) / 2);
-      const dx = -(y2 - y1) / length * offset;
-      const dy = (x2 - x1) / length * offset;
-      draw("line", { x1: x1 + dx, y1: y1 + dy, x2: x2 + dx, y2: y2 + dy, stroke: "#64748b", "stroke-width": 2 });
-    }
-  });
-  points.forEach(([cx, cy], i) => {
-    const symbol = candidate.atoms[i];
-    draw("circle", { cx, cy, r: 13, fill: colors[symbol] });
-    draw("text", { x: cx, y: cy + 4, "text-anchor": "middle", fill: "#070b14", "font-size": 12 }, symbol);
-  });
+  return {groups:[...found.values()],method:'Browser · analytical graph proxy',safety_status:'not_assessed'};
 }
-
-function clearResults(message) {
-  candidates = [];
-  $("candidates").replaceChildren();
-  showGraph();
-  $("graph").parentElement.hidden = true;
-  $("status").textContent = message;
+function valenceStats(g,index) {
+  const occupied=g.atoms.map(()=>0);
+  g.edges.forEach(([i,j,w])=>{occupied[i]+=w;occupied[j]+=w;});
+  const indices=index===undefined?g.atoms.map((_,i)=>i):[index];
+  const total=indices.reduce((n,i)=>n+valence[g.atoms[i]],0);
+  const used=indices.reduce((n,i)=>n+occupied[i],0);
+  return {total,used,remaining:total-used};
 }
-
-async function run() {
-  const id = ++requestId;
-  const input = $("atoms").value;
-  clearResults("Ranking molecules…");
-  let atoms;
-  try {
-    atoms = parseAtoms(input);
-  } catch (error) {
-    $("status").textContent = error.message;
-    return;
-  }
-
-  try {
-    const response = await fetch("/api/rank", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ atoms }),
-      signal: AbortSignal.timeout(11000),
-    });
-    if (!response.ok) throw new Error("Python ranking unavailable");
-    const { candidates: rows } = await response.json();
-    if (!Array.isArray(rows) || rows.some(row =>
-      !row || typeof row.smiles !== "string" || !Number.isFinite(row.score))) {
-      throw new Error("Unexpected ranking response");
-    }
-    if (id !== requestId) return;
-    $("status").textContent = rows.length
-      ? rows.length + " unique molecules ranked by RDKit and Qiskit."
-      : "No connected molecule fits the supported valences (Python ranking).";
-    for (const row of rows) {
-      const card = document.createElement("p");
-      card.className = buttonStyle + " font-mono";
-      card.textContent = row.smiles + " · " + row.score.toFixed(6);
-      $("candidates").append(card);
-    }
-    return;
-  } catch {
-    if (id !== requestId) return;
-  }
-
-  runBrowserRanking(input);
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;}
+function btn(text,fn,cls){const x=el('button',text,cls);x.type='button';x.onclick=fn;return x;}
+let requestId=0, groups=[], selected=null, selectedGroup=0, currentInput=null, activeTab='screen';
+function inputChanged(){requestId++;$('submit').disabled=false;$('engine').textContent='Awaiting screening';$('status').textContent='Input changed. Screen to refresh.';groups=[];selected=null;$('candidates').replaceChildren();drawGraph($('graph'),$('inspector'),null);$('studySelection').disabled=true;refreshStudy();}
+function addInput(type='formula',value=''){
+  if($('inputs').children.length>=3)return;
+  const row=el('div',undefined,'input-row'), select=el('select'), input=el('input');
+  [['formula','Formula'],['atoms','Atoms'],['smiles','SMILES']].forEach(([key,label])=>{const o=el('option',label);o.value=key;select.append(o);});
+  select.value=type;select.setAttribute('aria-label','Input type');input.value=value;input.maxLength=80;input.placeholder='e.g. H2O';input.setAttribute('aria-label','Molecule formula, SMILES or atoms');
+  const remove=btn('×',()=>{if($('inputs').children.length>1){row.remove();currentInput=$('inputs').lastElementChild;updateInputButtons();inputChanged();}},'remove');remove.setAttribute('aria-label','Remove input');
+  row.append(select,input,remove);$('inputs').append(row);currentInput=row;
+  select.onchange=()=>{input.placeholder=select.value==='formula'?'e.g. H2O':select.value==='atoms'?'e.g. H H O':'e.g. C=O';inputChanged();};input.onfocus=()=>{currentInput=row;};select.onfocus=()=>{currentInput=row;};input.oninput=inputChanged;
+  updateInputButtons();return row;
 }
-
-function runBrowserRanking(input) {
-  try {
-    candidates = generate(parseAtoms(input, true));
-  } catch (error) {
-    $("status").textContent = error.message;
-    return;
-  }
-  $("status").textContent = candidates.length
-    ? candidates.length + " unique connected graphs ranked in the browser."
-    : "No connected graph fits the supported valences (browser ranking).";
-  candidates.forEach((candidate, index) => {
-    const button = document.createElement("button");
-    button.className = buttonStyle + " block w-full text-left font-mono";
-    button.textContent = "Graph " + (index + 1) + " · " + candidate.score.toFixed(6);
-    button.onclick = () => {
-      [...$("candidates").children].forEach(item => item.setAttribute("aria-pressed", item === button));
-      showGraph(candidate);
-    };
-    button.setAttribute("aria-pressed", index === 0);
-    $("candidates").append(button);
-  });
-  $("graph").parentElement.hidden = !candidates.length;
-  showGraph(candidates[0]);
+function updateInputButtons(){const rows=[...$('inputs').children];$('addInput').disabled=rows.length>=3;rows.forEach(r=>r.lastElementChild.disabled=rows.length===1);}
+function replaceInputs(values){$('inputs').replaceChildren();values.forEach(([type,value])=>addInput(type,value));inputChanged();}
+function readInputs(){return [...$('inputs').children].map(r=>({type:r.children[0].value,value:r.children[1].value.trim()}));}
+function statsBox(container,title,stats,detail){container.replaceChildren(el('h3',title),el('p',detail,'small muted'));const row=el('div',undefined,'stats');[['Target',stats.total],['Occupied',stats.used],['Remaining',stats.remaining]].forEach(([label,v])=>{const box=el('div',undefined,'stat');box.append(el('strong',String(v)),el('small',label));row.append(box);});container.append(row);}
+function nameOf(g){return g.smiles||g.label||'Graph';}
+function describeGraph(g,inspector){statsBox(inspector,nameOf(g)+' · whole graph',valenceStats(g),'Sum of fixed valence capacities across all atoms (bond orders count at both endpoints).');}
+function drawGraph(svg,inspector,g){
+  svg.replaceChildren(); if(!g){inspector.replaceChildren(el('p','Select a candidate, atom or bond to inspect valence.','muted'));return;}
+  describeGraph(g,inspector);
+  const n=g.atoms.length;
+  const points=g.atoms.map((_,i)=>[200+102*Math.cos(2*Math.PI*i/n-Math.PI/2),145+102*Math.sin(2*Math.PI*i/n-Math.PI/2)]);
+  // For acyclic structures, place leaves around their parent when possible; keep a deterministic ring for general graphs.
+  if(n===3){const degree=g.atoms.map((_,i)=>g.edges.filter(e=>e[0]===i||e[1]===i).length);const center=degree.indexOf(2);if(center>=0){points[center]=[200,116];const leaves=[0,1,2].filter(i=>i!==center);points[leaves[0]]=[110,196];points[leaves[1]]=[290,196];}}
+  function svgEl(tag,attrs,text){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));if(text!==undefined)node.textContent=text;return node;}
+  function bind(node,label,action){node.setAttribute('tabindex','0');node.setAttribute('role','button');node.setAttribute('aria-label',label);node.append(svgEl('title',{},label));node.addEventListener('pointerenter',action);node.addEventListener('focus',action);node.addEventListener('click',action);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});}
+  g.edges.forEach(([i,j,w])=>{const [x1,y1]=points[i],[x2,y2]=points[j],len=Math.hypot(x2-x1,y2-y1);const group=svgEl('g',{class:'bond'});group.append(svgEl('line',{x1,y1,x2,y2,stroke:'transparent','stroke-width':20}));for(let k=0;k<w;k++){const offset=(k-(w-1)/2)*7,dx=-(y2-y1)/len*offset,dy=(x2-x1)/len*offset;group.append(svgEl('line',{x1:x1+dx,y1:y1+dy,x2:x2+dx,y2:y2+dy,stroke:'#91a6bf','stroke-width':3,'stroke-linecap':'round','pointer-events':'none'}));}const a=valenceStats(g,i),b=valenceStats(g,j);const label=`${g.atoms[i]}${i+1}–${g.atoms[j]}${j+1}, bond order ${w}; ${g.atoms[i]} ${a.used}/${a.total}, ${g.atoms[j]} ${b.used}/${b.total}`;bind(group,label,()=>statsBox(inspector,`${g.atoms[i]}${i+1} – ${g.atoms[j]}${j+1} · order ${w}`,{total:a.total+b.total,used:a.used+b.used,remaining:a.remaining+b.remaining},`${g.atoms[i]}${i+1}: ${a.used}/${a.total}, remaining ${a.remaining}; ${g.atoms[j]}${j+1}: ${b.used}/${b.total}, remaining ${b.remaining}. Endpoint totals.`));svg.append(group);});
+  points.forEach(([cx,cy],i)=>{const symbol=g.atoms[i],v=valenceStats(g,i);const group=svgEl('g',{class:'atom'});group.append(svgEl('circle',{cx,cy,r:21,fill:colors[symbol]||'#cbd5e1',stroke:'#0a1321','stroke-width':3}),svgEl('text',{x:cx,y:cy+5,'text-anchor':'middle','font-size':16,'font-weight':750,fill:'#07131c','pointer-events':'none'},symbol));const label=`${symbol}${i+1}: target ${v.total}, occupied ${v.used}, remaining ${v.remaining}`;bind(group,label,()=>statsBox(inspector,`${symbol}${i+1} · atom`,v,`Connected bond-order sum: ${g.edges.filter(e=>e[0]===i||e[1]===i).map(e=>e[2]).join(' + ')||'0'}. Fixed model valence, not oxidation state.`));svg.append(group);});
 }
-
-function layout(name) {
-  selectedLayout = name;
-  $("track1").hidden = name === "lab";
-  $("track2").hidden = name !== "lab" && name !== "studio";
-  $("results").classList.toggle("lg:grid-cols-2", name !== "explorer");
-  $("appContainer").classList.toggle("lg:grid", name === "studio");
-  $("appContainer").classList.toggle("lg:grid-cols-2", name === "studio");
-  $("status").classList.toggle("lg:col-span-2", name === "studio");
-  $("status").hidden = name === "lab";
-  document.querySelectorAll(".layout-btn").forEach(button => {
-    const active = button.dataset.layout === selectedLayout;
-    button.setAttribute("aria-pressed", active);
-    button.classList.toggle("bg-slate-800", active);
-  });
-}
-
-function updateBenchmark() {
-  $("benchmark").textContent = $("system").value === "H₂"
-    ? "Plan: compare exact diagonalization, VQE and ADAPT-VQE at the same bond lengths and in the same electron and spin sector."
-    : "Plan: confirm geometry, charge, spin, basis/ECP coverage and active orbitals before comparing ADAPT-VQE with a classical reference.";
-}
-
-Object.entries(presets).forEach(([name, atoms]) => {
-  const button = document.createElement("button");
-  button.className = buttonStyle;
-  button.textContent = name;
-  button.onclick = () => { $("atoms").value = atoms; run(); };
-  $("presets").append(button);
-});
-$("atomForm").onsubmit = event => { event.preventDefault(); run(); };
-$("atoms").oninput = () => {
-  requestId++;
-  clearResults("Input changed. Generate to update the results.");
-};
-$("system").onchange = updateBenchmark;
-document.querySelectorAll(".layout-btn").forEach(button => {
-  button.onclick = () => layout(button.dataset.layout);
-});
-layout("workbench");
-updateBenchmark();
-run();
-  </script>
+function selectCandidate(g,groupIndex,button){selected=g;selectedGroup=groupIndex;document.querySelectorAll('.candidate').forEach(x=>x.setAttribute('aria-pressed',x===button?'true':'false'));drawGraph($('graph'),$('inspector'),g);$('studySelection').disabled=false;updateWalk();}
+function renderReport(report){groups=report.groups;selected=null;$('candidates').replaceChildren();drawGraph($('graph'),$('inspector'),null);$('studySelection').disabled=true;$('engine').textContent=report.method.includes('RDKit')?'Python · RDKit + Qiskit':'Browser · graph only';let first=null,count=0;groups.forEach((group,i)=>{const box=el('div',undefined,'group');box.append(el('h3',group.formula+' · '+group.sources.map(s=>s.join('+')).join(' / ')));if(!group.candidates.length)box.append(el('p','No connected candidate in this model.','muted small'));group.candidates.forEach((g,j)=>{count++;const button=btn('',()=>selectCandidate(g,i,button),'candidate');button.append(el('span',`${j+1}. ${nameOf(g)}`,'mono'),el('span',g.score.toFixed(5),'mono'));button.setAttribute('aria-pressed','false');const v=valenceStats(g);button.title=`Target ${v.total}; occupied ${v.used}; remaining ${v.remaining}`;button.onpointerenter=()=>describeGraph(g,$('inspector'));button.onfocus=()=>describeGraph(g,$('inspector'));button.onpointerleave=()=>{if(selected)describeGraph(selected,$('inspector'));};box.append(button);if(!first)first={g,i,button};});$('candidates').append(box);});$('status').textContent=`${count} connected candidate${count===1?'':'s'} across ${groups.length} distinct inventories · ${report.method}. No safety assessment.`;if(first)selectCandidate(first.g,first.i,first.button);refreshStudy();}
+async function run(){const id=++requestId,inputs=readInputs();$('submit').disabled=true;$('status').textContent='Screening inventories…';$('engine').textContent='Screening';try{let report;try{const response=await fetch('/api/screen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inputs}),signal:AbortSignal.timeout(35000)});if(response.status===400||response.status===413){const body=await response.json();if(id===requestId)throw Object.assign(Error(body.error),{validation:true});return;}if(!response.ok)throw Error('API unavailable');report=await response.json();if(!Array.isArray(report.groups)||typeof report.method!=='string')throw Error('Invalid API response');}catch(error){if(error.validation)throw error;if(id!==requestId)return;report=screenLocal(inputs);}if(id===requestId)renderReport(report);}catch(error){if(id===requestId){groups=[];selected=null;$('candidates').replaceChildren();drawGraph($('graph'),$('inspector'),null);$('status').textContent=error.message;$('engine').textContent='Input not screened';$('studySelection').disabled=true;refreshStudy();}}finally{if(id===requestId)$('submit').disabled=false;}}
+function setTab(name){activeTab=name;['screen','study','methods'].forEach(id=>$(id).hidden=id!==name);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===name);b.setAttribute('aria-pressed',String(b.dataset.tab===name));});if(name==='study')refreshStudy();}
+function fillSelect(select,values){select.replaceChildren();values.forEach(([val,label])=>{const option=el('option',label);option.value=val;select.append(option);});}
+function refreshStudy(){const options=groups.map((g,i)=>[i,`${g.formula} · ${g.candidates.length} candidates`]).filter(([i])=>groups[i].candidates.length);fillSelect($('studyGroup'),options);if(options.some(([i])=>i===selectedGroup))$('studyGroup').value=selectedGroup;studyChoices();}
+function studyChoices(){const group=groups[Number($('studyGroup').value)];const rows=$('studyGroup').options.length?group?.candidates||[]:[];const choices=rows.map((g,i)=>[i,`${nameOf(g)} · ${g.score.toFixed(5)}`]);fillSelect($('choiceA'),choices);fillSelect($('choiceB'),choices);if(rows.length>1)$('choiceB').value=1;compareGraphs();}
+function compareGraphs(){const group=groups[Number($('studyGroup').value)];const rows=$('studyGroup').options.length?group?.candidates||[]:[];const a=rows[Number($('choiceA').value)],b=rows[Number($('choiceB').value)];drawGraph($('graphA'),$('inspectA'),a);drawGraph($('graphB'),$('inspectB'),b);$('difference').textContent=a&&b?`Proxy difference (B − A): ${(b.score-a.score).toFixed(6)}. Same inventory only; this is not an energy difference.`:'Generate candidates in the workbench or load the isomer example.';}
+const challenges=[{atom:'O',used:1},{atom:'C',used:2},{atom:'N',used:0},{atom:'C',used:3},{atom:'Cl',used:0},{atom:'N',used:2}];let challengeIndex=0,walkStep=0;
+function showChallenge(){const {atom,used}=challenges[challengeIndex%challenges.length];$('challenge').textContent=`${atom} · ${used}/${valence[atom]} occupied`;$('feedback').textContent='';$('answers').replaceChildren();for(let n=0;n<=4;n++)$('answers').append(btn(String(n),()=>{$('feedback').textContent=n===valence[atom]-used?`Correct. ${used} + ${n} = ${valence[atom]}. This fills the fixed model valence.`:`Try again: target ${valence[atom]} minus occupied ${used}.`; }));}
+function updateWalk(){const g=selected;const stages=['1 · Valence targets','2 · Shared electrons','3 · Duet / octet'];$('walkSteps').replaceChildren();stages.forEach((s,i)=>{const b=btn(s,()=>{walkStep=i;updateWalk();});b.setAttribute('aria-pressed',String(i===walkStep));$('walkSteps').append(b);});if(!g){$('walkText').textContent='Select a candidate in the workbench.';return;}const v=valenceStats(g),orders=g.edges.reduce((n,e)=>n+e[2],0);const electrons={H:1,C:4,N:5,O:6,F:7,Cl:7,Br:7,I:7};const available=g.atoms.reduce((n,a)=>n+electrons[a],0);const content=[`${nameOf(g)}: ${g.atoms.map(a=>a+'='+valence[a]).join(', ')}. Total target bond-order units: ${v.total}.`, `Σ bond orders = ${orders}; each order represents one shared electron pair. ${orders*2} bonding electrons, ${available-orders*2} remaining valence electrons in the simple neutral Lewis model.`, `Hydrogen targets a duet, while typical neutral C/N/O/halogens target an octet. Occupied ${v.used}/${v.total}, remaining ${v.remaining}. Exact fixed valence is not proof of the correct electronic state.`];$('walkText').textContent=content[walkStep];}
+Object.keys(valence).forEach(a=>{$('elementChips').append(btn(a,()=>{if(!currentInput)return;const [select,input]=currentInput.children;if(select.value!=='atoms'&&input.value.trim()){input.focus();$('status').textContent='Choose Atoms mode or add a new empty input to use element chips.';return;}select.value='atoms';input.value=[input.value.trim(),a].filter(Boolean).join(' ');inputChanged();input.focus();}));const label=el('span');const dot=el('i',undefined,'dot');dot.style.background=colors[a];label.append(dot,document.createTextNode(a));$('legend').append(label);});
+const presetValues={Water:[['formula','H2O']],Methanimine:[['formula','CH3N']],'C₂H₄O isomers':[['formula','C2H4O']],'Three inputs':[['formula','C'],['formula','H4'],['formula','O']]};Object.entries(presetValues).forEach(([name,values])=>$('presets').append(btn(name,()=>{replaceInputs(values);run();})));
+$('atomForm').onsubmit=e=>{e.preventDefault();run();};$('addInput').onclick=()=>{const row=addInput();inputChanged();row?.children[1].focus();};$('clear').onclick=()=>replaceInputs([['formula','']]);$('studySelection').onclick=()=>setTab('study');$('loadIsomers').onclick=()=>{replaceInputs(presetValues['C₂H₄O isomers']);run();};$('studyGroup').onchange=studyChoices;$('choiceA').onchange=$('choiceB').onchange=compareGraphs;$('nextChallenge').onclick=()=>{challengeIndex++;showChallenge();};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));replaceInputs(presetValues.Water);showChallenge();updateWalk();run();
+</script>
 </body>
 </html>
